@@ -1,0 +1,100 @@
+# ============================================
+#  UHC Seven Deadly Sins - configuration
+# ============================================
+
+# Monde où se joue la partie si aucune map n'a été créée avec /sds map create (vide = monde principal)
+world: ""
+
+# Map créée en jeu avec /sds map create, puis pré-générée avec /sds map pregen
+map:
+  world-name: sds_uhc          # nom du monde créé (jamais le monde principal)
+  avoid-ocean-center: true     # relance la graine si le centre tombe dans l'océan (3 essais)
+  pregen-chunks-per-tick: 4    # baisse à 2 si le serveur rame pendant la pré-génération
+
+# Nombre minimum de joueurs pour lancer /sds start
+min-players: 2
+
+# Durée d'un épisode (moitié jour, moitié nuit)
+episode-minutes: 20
+
+# Minute de la révélation des rôles
+roles-minute: 20
+
+# Minute d'activation du PvP (les pouvoirs s'activent en même temps)
+pvp-minute: 20
+
+# Invincibilité après la téléportation (secondes)
+invincibility-seconds: 30
+
+# Steaks donnés au départ
+starter-food: 32
+
+border:
+  start-size: 2000            # taille totale (2000 = de -1000 à +1000)
+  final-size: 200
+  shrink-start-minute: 60
+  shrink-duration-minutes: 40
+
+# Limites de stuff (vérifiées à la table, à l'enclume et toutes les 5 s dans l'inventaire)
+limits:
+  enabled: true
+  sharpness-diamond: 3     # épée / hache en diamant
+  sharpness-other: 3
+  protection-diamond: 2    # armure en diamant
+  protection-other: 3
+  power: 3
+  punch: 1
+  fire-aspect: 0           # 0 = interdit
+  flame: 0
+  strength-potions: false  # bloque la poudre de blaze dans l'alambic
+  notch-apple: false
+  # Objets qu'on ne peut pas fabriquer : en diamant, seuls le plastron et les bottes
+  forbidden-items:
+    - DIAMOND_HELMET
+    - DIAMOND_LEGGINGS
+
+# Composition par défaut. Elle se règle plus simplement en jeu avec /sds compo edit
+# (le choix est alors enregistré dans composition.yml et passe avant cette liste).
+# Ordre de distribution des rôles : le plugin prend les N premiers
+# (N = nombre de joueurs). Au-delà de la liste, il alterne
+# chevalier_sacre (simple villageois) et demon_ecarlate.
+# chevalier_sacre et demon_ecarlate peuvent apparaître plusieurs fois.
+# L'ordre par défaut reste équilibré de 20 à 40 joueurs.
+composition:
+  - meliodas
+  - zeldris
+  - gilthunder
+  - escanor
+  - estarossa
+  - howzer
+  - ban
+  - galand
+  - bartra
+  - arthur
+  - diane
+  - melascula
+  - griamore
+  - king
+  - derieri
+  - guila
+  - elizabeth
+  - monspeet
+  - jericho
+  - hendrickson
+  - gowther
+  - drole
+  - dreyfus
+  - roi_demons
+  - merlin
+  - gloxinia
+  - chevalier_sacre
+  - divinite
+  - hawk
+  - fraudrin
+  - slader
+  - chandler
+  - elaine
+  - grayroad
+  - chevalier_sacre
+  - cusack
+  - demon_gris

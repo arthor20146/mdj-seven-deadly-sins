@@ -1,0 +1,635 @@
+package fr.sds.uhc;
+
+import fr.sds.uhc.roles.Role;
+import fr.sds.uhc.roles.RoleRegistry;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.WorldBorder;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+public class GameManager {
+
+    public enum State { WAITING, PLAYING, ENDED }
+
+    private static GameManager instance;
+    private static boolean powerDamage;
+
+    private final SDSUHC plugin;
+    private final ScoreboardHandler scoreboards = new ScoreboardHandler();
+    private final Limits limits = new Limits();
+    private final Map<UUID, GamePlayer> players = new LinkedHashMap<UUID, GamePlayer>();
+    private final Random random = new Random();
+
+    private State state = State.WAITING;
+    private BukkitTask task;
+    private World world;
+    private int seconds;
+    private int episode;
+    private boolean day = true;
+    private boolean pvp;
+    private boolean rolesGiven;
+
+    private int episodeLength;
+    private int rolesTime;
+    private int pvpTime;
+    private int invincibility;
+    private int borderStartSize;
+    private int borderFinalSize;
+    private int borderShrinkTime;
+    private int borderShrinkDuration;
+    private int starterFood;
+
+    public GameManager(SDSUHC plugin) {
+        this.plugin = plugin;
+        instance = this;
+    }
+
+    public static GameManager get() {
+        return instance;
+    }
+
+    public static boolean isPowerDamage() {
+        return powerDamage;
+    }
+
+    public static void setPowerDamage(boolean value) {
+        powerDamage = value;
+    }
+
+    // ------------------------------------------------------------------ démarrage / arrêt
+
+    private void loadConfig() {
+        plugin.reloadConfig();
+        FileConfiguration c = plugin.getConfig();
+        episodeLength = Math.max(2, c.getInt("episode-minutes", 20)) * 60;
+        rolesTime = c.getInt("roles-minute", 20) * 60;
+        pvpTime = c.getInt("pvp-minute", 20) * 60;
+        invincibility = c.getInt("invincibility-seconds", 30);
+        borderStartSize = c.getInt("border.start-size", 2000);
+        borderFinalSize = c.getInt("border.final-size", 200);
+        borderShrinkTime = c.getInt("border.shrink-start-minute", 60) * 60;
+        borderShrinkDuration = Math.max(1, c.getInt("border.shrink-duration-minutes", 40)) * 60;
+        starterFood = c.getInt("starter-food", 32);
+        limits.load(c);
+    }
+
+    public boolean start(CommandSender sender) {
+        if (state == State.PLAYING) {
+            sender.sendMessage("§cUne partie est déjà en cours.");
+            return false;
+        }
+        loadConfig();
+        List<Player> online = new ArrayList<Player>(Bukkit.getOnlinePlayers());
+        int min = plugin.getConfig().getInt("min-players", 2);
+        if (online.size() < min) {
+            sender.sendMessage("§cIl faut au moins " + min + " joueurs pour lancer la partie.");
+            return false;
+        }
+        if (plugin.getMaps().isPregenRunning()) {
+            sender.sendMessage("§cAttends la fin de la pré-génération (§e/sds map info§c).");
+            return false;
+        }
+        String worldName = plugin.getConfig().getString("world", "");
+        world = plugin.getMaps().getWorld();
+        if (world == null) {
+            world = (worldName == null || worldName.isEmpty()) ? null : Bukkit.getWorld(worldName);
+        }
+        if (world == null) {
+            world = Bukkit.getWorlds().get(0);
+        }
+
+        players.clear();
+        seconds = 0;
+        episode = 1;
+        day = true;
+        pvp = false;
+        rolesGiven = false;
+
+        world.setPVP(false);
+        world.setGameRuleValue("naturalRegeneration", "false");
+        world.setGameRuleValue("doDaylightCycle", "false");
+        world.setTime(6000L);
+        WorldBorder border = world.getWorldBorder();
+        border.setCenter(0, 0);
+        border.setSize(borderStartSize);
+        border.setDamageAmount(1.0);
+        border.setWarningDistance(20);
+
+        int radius = Math.max(10, borderStartSize / 2 - 30);
+        for (Player p : online) {
+            players.put(p.getUniqueId(), new GamePlayer(p));
+            resetPlayer(p);
+            p.getInventory().addItem(new ItemStack(Material.COOKED_BEEF, starterFood));
+            p.teleport(randomLocation(radius));
+        }
+
+        state = State.PLAYING;
+        broadcast("§6§l» La partie commence ! §7" + players.size() + " joueurs.");
+        broadcast("§7Révélation des rôles et PvP : §f" + Util.format(Math.min(rolesTime, pvpTime)) + "§7.");
+        if (limits.isEnabled()) {
+            broadcast(limits.describe());
+            broadcast("§7Diamant : seulement le plastron et les bottes. Pas de potion de Force ni de pomme de Notch.");
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Util.sound(p, Sound.ENDERDRAGON_GROWL);
+        }
+
+        task = new BukkitRunnable() {
+            @Override
+            public void run() {
+                tick();
+            }
+        }.runTaskTimer(plugin, 20L, 20L);
+        return true;
+    }
+
+    public void stop(boolean announce) {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            scoreboards.clear(p);
+            p.setAllowFlight(false);
+            p.setFlying(false);
+        }
+        players.clear();
+        state = State.WAITING;
+        rolesGiven = false;
+        if (announce) {
+            broadcast("§cLa partie a été arrêtée.");
+        }
+    }
+
+    private void resetPlayer(Player p) {
+        p.setGameMode(GameMode.SURVIVAL);
+        p.getInventory().clear();
+        p.getInventory().setArmorContents(null);
+        for (PotionEffect e : p.getActivePotionEffects()) {
+            p.removePotionEffect(e.getType());
+        }
+        p.setMaxHealth(20);
+        p.setHealth(20);
+        p.setFoodLevel(20);
+        p.setSaturation(20);
+        p.setExp(0);
+        p.setLevel(0);
+        p.setFireTicks(0);
+        p.setAllowFlight(false);
+        p.setFlying(false);
+    }
+
+    public Location randomLocation(int radius) {
+        int x = random.nextInt(radius * 2 + 1) - radius;
+        int z = random.nextInt(radius * 2 + 1) - radius;
+        int y = world.getHighestBlockYAt(x, z) + 1;
+        return new Location(world, x + 0.5, y, z + 0.5);
+    }
+
+    public Location randomLocationAround(Location base, int radius) {
+        World w = base.getWorld();
+        int x = base.getBlockX() + random.nextInt(radius * 2 + 1) - radius;
+        int z = base.getBlockZ() + random.nextInt(radius * 2 + 1) - radius;
+        double limit = w.getWorldBorder().getSize() / 2 - 5;
+        x = (int) Math.max(-limit, Math.min(limit, x));
+        z = (int) Math.max(-limit, Math.min(limit, z));
+        int y = w.getHighestBlockYAt(x, z) + 1;
+        return new Location(w, x + 0.5, y, z + 0.5);
+    }
+
+    // ------------------------------------------------------------------ boucle de jeu (1 fois / seconde)
+
+    private void tick() {
+        seconds++;
+
+        if (seconds == invincibility) {
+            broadcast("§7Fin de l'invincibilité.");
+        }
+
+        boolean newDay = (seconds % episodeLength) < episodeLength / 2;
+        if (newDay != day) {
+            day = newDay;
+            world.setTime(day ? 6000L : 18000L);
+            broadcast(day ? "§e☀ Le jour se lève." : "§9☾ La nuit tombe.");
+        }
+
+        if (!pvp && seconds >= pvpTime) {
+            pvp = true;
+            world.setPVP(true);
+            broadcast("§c§l» Le PvP est activé ! §7Les pouvoirs sont utilisables.");
+        }
+
+        if (!rolesGiven && seconds >= rolesTime) {
+            assignRoles();
+        }
+
+        int newEpisode = seconds / episodeLength + 1;
+        if (newEpisode != episode) {
+            episode = newEpisode;
+            broadcast("§6§l» Début de l'épisode " + episode);
+            if (rolesGiven) {
+                for (GamePlayer gp : getAlivePlayers()) {
+                    Player p = gp.getPlayer();
+                    if (p != null && gp.getRole() != null) {
+                        gp.getRole().onEpisode(p, episode);
+                    }
+                }
+            }
+        }
+
+        if (seconds == borderShrinkTime) {
+            world.getWorldBorder().setSize(borderFinalSize, borderShrinkDuration);
+            broadcast("§c§l» La bordure commence à se réduire jusqu'à " + borderFinalSize + " blocs !");
+        }
+
+        if (rolesGiven) {
+            for (GamePlayer gp : getAlivePlayers()) {
+                Player p = gp.getPlayer();
+                if (p != null && gp.getRole() != null) {
+                    gp.getRole().onSecond(p);
+                }
+            }
+        }
+
+        if (limits.isEnabled() && seconds % 5 == 0) {
+            for (GamePlayer gp : getAlivePlayers()) {
+                Player p = gp.getPlayer();
+                if (p != null) {
+                    limits.sweep(p);
+                }
+            }
+        }
+
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            scoreboards.update(p, sidebar(p));
+        }
+    }
+
+    private List<String> sidebar(Player p) {
+        List<String> l = new ArrayList<String>();
+        l.add("§8§m-------------");
+        l.add("§7Épisode : §f" + episode);
+        l.add("§7Temps : §f" + Util.format(seconds));
+        l.add("§7Joueurs : §f" + getAlivePlayers().size());
+        l.add(day ? "§e☀ Jour" : "§9☾ Nuit");
+        l.add("§7PvP : " + (pvp ? "§aactif" : "§f" + Util.format(pvpTime - seconds)));
+        l.add("§7Bordure : §f" + (int) world.getWorldBorder().getSize());
+        l.add("§0");
+        GamePlayer gp = get(p);
+        if (!rolesGiven) {
+            l.add("§7Rôles dans : §f" + Util.format(rolesTime - seconds));
+        } else if (gp != null && gp.isAlive() && gp.getRole() != null) {
+            Role r = gp.getRole();
+            l.add("§7Rôle : " + r.getCamp().getColor() + r.getName());
+            if (r.hasPower()) {
+                long left = (gp.getNextPowerAt() - System.currentTimeMillis()) / 1000L;
+                l.add("§7Pouvoir : " + (left <= 0 ? "§aprêt" : "§f" + Util.format((int) left)));
+            }
+        } else {
+            l.add("§7Spectateur");
+        }
+        l.add("§7§m-------------");
+        return l;
+    }
+
+    // ------------------------------------------------------------------ rôles
+
+    private void assignRoles() {
+        List<GamePlayer> alive = getAlivePlayers();
+        Collections.shuffle(alive, random);
+        List<String> comp = plugin.getCompo().getComposition();
+        for (int i = 0; i < alive.size(); i++) {
+            String id;
+            if (i < comp.size()) {
+                id = comp.get(i);
+            } else {
+                id = ((i - comp.size()) % 2 == 0) ? "chevalier_sacre" : "demon_ecarlate";
+            }
+            Role role = RoleRegistry.create(id);
+            if (role == null) {
+                plugin.getLogger().warning("Rôle inconnu dans la composition : " + id);
+                role = RoleRegistry.create("chevalier_sacre");
+            }
+            GamePlayer gp = alive.get(i);
+            role.setOwner(gp);
+            gp.setRole(role);
+        }
+        rolesGiven = true;
+        broadcast("§6§l» Les rôles ont été distribués ! §7Tapez §f/sds role§7.");
+        for (GamePlayer gp : alive) {
+            if (gp.getPlayer() != null) {
+                reveal(gp);
+            }
+        }
+    }
+
+    /** Annonce son rôle à un joueur (appelé à la distribution, ou à sa reconnexion). */
+    public void reveal(GamePlayer gp) {
+        Player p = gp.getPlayer();
+        Role r = gp.getRole();
+        if (p == null || r == null || gp.isRevealed()) {
+            return;
+        }
+        gp.setRevealed(true);
+        sendRoleInfo(p, r);
+        if (r.hasPower()) {
+            Map<Integer, ItemStack> left = p.getInventory().addItem(Util.powerItem(r));
+            for (ItemStack it : left.values()) {
+                p.getWorld().dropItem(p.getLocation(), it);
+            }
+        }
+        SacredTreasures.give(p, r);
+        r.onAssign(p);
+        if (r.knowsCommandments()) {
+            List<String> names = new ArrayList<String>();
+            for (GamePlayer o : players.values()) {
+                if (o != gp && o.getRole() != null && o.getRole().knowsCommandments()) {
+                    names.add(o.getName());
+                }
+            }
+            p.sendMessage("§5Les autres Commandements : §f" + (names.isEmpty() ? "aucun" : join(names)));
+        }
+        Util.sound(p, Sound.LEVEL_UP);
+    }
+
+    public void sendRoleInfo(Player p, Role r) {
+        p.sendMessage("§8§m------------------------------");
+        p.sendMessage("§7Vous êtes " + r.getCamp().getColor() + "§l" + r.getName());
+        p.sendMessage("§7Camp : " + r.getCamp().display());
+        for (String line : r.getDescription()) {
+            p.sendMessage("§f» " + line);
+        }
+        if (r.hasPower()) {
+            p.sendMessage("§7Pouvoir : §6" + r.getPowerName() + " §7(recharge " + Util.format(r.getCooldownSeconds()) + ")");
+        }
+        String goal;
+        if (r.getCamp() == Camp.SOLO) {
+            goal = "gagner seul.";
+        } else if (r.getCamp() == Camp.MELIODAS_DEMON) {
+            goal = "gagner avec Meliodas Démon.";
+        } else {
+            goal = "faire gagner les " + r.getCamp().getName() + ".";
+        }
+        p.sendMessage("§7Objectif : §f" + goal);
+        p.sendMessage("§8§m------------------------------");
+    }
+
+    public void tryPower(Player p) {
+        if (state != State.PLAYING) {
+            return;
+        }
+        GamePlayer gp = get(p);
+        if (gp == null || !gp.isAlive() || gp.getRole() == null) {
+            p.sendMessage("§cVous n'avez pas encore de rôle.");
+            return;
+        }
+        Role r = gp.getRole();
+        if (!r.hasPower()) {
+            p.sendMessage("§cVotre rôle n'a pas de pouvoir actif.");
+            return;
+        }
+        if (p.isSneaking() && r.onSneakPower(p)) {
+            return;
+        }
+        if (!pvp) {
+            p.sendMessage("§cLes pouvoirs s'activent en même temps que le PvP.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (gp.getSilencedUntil() > now) {
+            p.sendMessage("§5Monspeet vous a réduit au silence. §7Encore " + Util.format((int) ((gp.getSilencedUntil() - now) / 1000L)) + ".");
+            return;
+        }
+        if (gp.getNextPowerAt() > now) {
+            p.sendMessage("§cPouvoir en recharge : §f" + Util.format((int) ((gp.getNextPowerAt() - now) / 1000L)));
+            return;
+        }
+        if (r.usePower(p)) {
+            gp.setNextPowerAt(now + r.getCooldownSeconds() * 1000L);
+            p.sendMessage("§6✦ " + r.getPowerName() + " §7activé.");
+        }
+    }
+
+    // ------------------------------------------------------------------ morts et victoire
+
+    public void handleDeath(Player victim, Player killer) {
+        GamePlayer gv = get(victim);
+        if (gv == null || !gv.isAlive()) {
+            return;
+        }
+        gv.setAlive(false);
+        gv.setDeathLocation(victim.getLocation());
+        GamePlayer gk = killer != null ? get(killer) : null;
+        if (gk == gv) {
+            gk = null;
+        }
+
+        String msg = "§c☠ §f" + gv.getName() + " §7est mort";
+        if (rolesGiven && gv.getRole() != null) {
+            Role r = gv.getRole();
+            msg += ". Il était " + r.getBaseCamp().getColor() + r.getName() + " §7(" + r.getCamp().display() + "§7)";
+        }
+        broadcast(msg + ".");
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Util.sound(p, Sound.AMBIENCE_THUNDER);
+        }
+
+        if (gk != null && gk.isAlive()) {
+            gk.addKill();
+            if (rolesGiven && gk.getRole() != null && killer != null) {
+                gk.getRole().onKill(killer, victim);
+                SacredTreasures.onKill(killer);
+            }
+        }
+        if (rolesGiven) {
+            for (GamePlayer o : getAlivePlayers()) {
+                if (o.getRole() != null) {
+                    o.getRole().onAnyDeath(gv, gk);
+                }
+            }
+            if (gv.getRole() != null) {
+                gv.getRole().onOwnDeath(victim, gk);
+            }
+        }
+
+        Bukkit.getScheduler().runTaskLater(plugin, new Runnable() {
+            @Override
+            public void run() {
+                checkWin();
+            }
+        }, 1L);
+    }
+
+    private String winGroup(GamePlayer gp) {
+        Camp c = gp.getRole().getCamp();
+        return c == Camp.SOLO ? "solo:" + gp.getUuid() : c.name();
+    }
+
+    public void checkWin() {
+        if (state != State.PLAYING) {
+            return;
+        }
+        List<GamePlayer> alive = getAlivePlayers();
+        if (alive.isEmpty()) {
+            end("Personne", alive);
+            return;
+        }
+        if (!rolesGiven) {
+            if (alive.size() == 1) {
+                end(alive.get(0).getName(), alive);
+            }
+            return;
+        }
+        Set<String> groups = new HashSet<String>();
+        for (GamePlayer gp : alive) {
+            groups.add(winGroup(gp));
+        }
+        if (groups.size() == 1) {
+            Role r = alive.get(0).getRole();
+            String title = r.getCamp() == Camp.SOLO ? r.getCamp().getColor() + r.getName() : r.getCamp().display();
+            end(title, alive);
+        }
+    }
+
+    private void end(String title, List<GamePlayer> winners) {
+        state = State.ENDED;
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
+        broadcast("§8§m------------------------------");
+        broadcast("§6§l VICTOIRE : " + title);
+        List<String> names = new ArrayList<String>();
+        for (GamePlayer gp : winners) {
+            names.add(gp.getName());
+        }
+        broadcast("§7Gagnants : §f" + (names.isEmpty() ? "aucun" : join(names)));
+        broadcast("§7Récapitulatif des rôles :");
+        for (GamePlayer gp : players.values()) {
+            if (gp.getRole() != null) {
+                broadcast("§7- §f" + gp.getName() + " §7: " + gp.getRole().getBaseCamp().getColor() + gp.getRole().getName()
+                        + (gp.isAlive() ? "" : " §8(mort)"));
+            }
+        }
+        broadcast("§8§m------------------------------");
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Util.sound(p, Sound.LEVEL_UP);
+        }
+    }
+
+    // ------------------------------------------------------------------ accès
+
+    public GamePlayer get(Player p) {
+        return p == null ? null : players.get(p.getUniqueId());
+    }
+
+    public GamePlayer get(UUID id) {
+        return players.get(id);
+    }
+
+    public Collection<GamePlayer> getPlayers() {
+        return players.values();
+    }
+
+    public List<GamePlayer> getAlivePlayers() {
+        List<GamePlayer> list = new ArrayList<GamePlayer>();
+        for (GamePlayer gp : players.values()) {
+            if (gp.isAlive()) {
+                list.add(gp);
+            }
+        }
+        return list;
+    }
+
+    public GamePlayer findAlive(Class<? extends Role> type) {
+        for (GamePlayer gp : players.values()) {
+            if (gp.isAlive() && type.isInstance(gp.getRole())) {
+                return gp;
+            }
+        }
+        return null;
+    }
+
+    public void broadcast(String msg) {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.sendMessage(msg);
+        }
+        Bukkit.getConsoleSender().sendMessage(msg);
+    }
+
+    public static String join(List<String> parts) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                sb.append("§7, §f");
+            }
+            sb.append(parts.get(i));
+        }
+        return sb.toString();
+    }
+
+    public SDSUHC getPlugin() {
+        return plugin;
+    }
+
+    public Limits getLimits() {
+        return limits;
+    }
+
+    public ScoreboardHandler getScoreboards() {
+        return scoreboards;
+    }
+
+    public State getState() {
+        return state;
+    }
+
+    public boolean isPlaying() {
+        return state == State.PLAYING;
+    }
+
+    public boolean isRolesGiven() {
+        return rolesGiven;
+    }
+
+    public boolean isPvp() {
+        return pvp;
+    }
+
+    public boolean isDay() {
+        return day;
+    }
+
+    public boolean isInvincible() {
+        return state == State.PLAYING && seconds < invincibility;
+    }
+
+    public int getEpisode() {
+        return episode;
+    }
+
+    public Random getRandom() {
+        return random;
+    }
+}
