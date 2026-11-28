@@ -125,6 +125,19 @@ public class SDSCommand implements TabExecutor {
                 }
                 maps.pregen(sender, radius);
                 break;
+            case "roof":
+            case "foret":
+                int r = 0;
+                if (args.length > 2) {
+                    try {
+                        r = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage("§cRayon invalide : " + args[2]);
+                        return;
+                    }
+                }
+                maps.roofForest(sender, r, null);
+                break;
             case "stop":
                 maps.stopPregen(sender);
                 break;
@@ -137,6 +150,7 @@ public class SDSCommand implements TabExecutor {
                 maps.info(sender);
                 sender.sendMessage("§e/sds map create [graine] §7- nouvelle map");
                 sender.sendMessage("§e/sds map pregen [rayon] §7- pré-générer");
+                sender.sendMessage("§e/sds map roof [rayon] §7- (re)faire la forêt noire du centre");
                 sender.sendMessage("§e/sds map stop §7| §e/sds map tp §7| §e/sds map info");
                 break;
         }
@@ -216,7 +230,7 @@ public class SDSCommand implements TabExecutor {
                 options.addAll(Arrays.asList("start", "stop", "map", "reload"));
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("map")) {
-            options = Arrays.asList("create", "pregen", "stop", "tp", "info");
+            options = Arrays.asList("create", "pregen", "roof", "stop", "tp", "info");
         } else if (args.length == 2 && args[0].equalsIgnoreCase("compo")) {
             options = Arrays.asList("edit", "reset");
         } else {

@@ -2,6 +2,11 @@ package fr.sds.uhc;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.TreeType;
+import org.bukkit.block.Biome;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
@@ -11,7 +16,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Map de la partie : création d'un monde neuf (graine aléatoire, pas d'océan au centre)
@@ -21,6 +31,7 @@ public class MapManager {
 
     private final SDSUHC plugin;
     private BukkitTask pregenTask;
+    private BukkitTask roofTask;
     private String pregenStatus = "aucune";
 
     public MapManager(SDSUHC plugin) {
@@ -45,12 +56,12 @@ public class MapManager {
     }
 
     public boolean isPregenRunning() {
-        return pregenTask != null;
+        return pregenTask != null || roofTask != null;
     }
 
     // ------------------------------------------------------------------ création
 
-    public void create(CommandSender sender, Long fixedSeed) {
+    public void create(final CommandSender sender, Long fixedSeed) {
         if (GameManager.get().isPlaying()) {
             sender.sendMessage("§cImpossible pendant une partie.");
             return;
@@ -92,7 +103,16 @@ public class MapManager {
         w.getWorldBorder().setSize(plugin.getConfig().getInt("border.start-size", 2000));
         w.setGameRuleValue("naturalRegeneration", "false");
         sender.sendMessage("§a✔ Map §f" + worldName() + " §acréée. Graine : §f" + seed + "§a, biome au centre : §f" + w.getBiome(0, 0).name());
-        sender.sendMessage("§7Lance maintenant §e/sds map pregen §7pour pré-générer la zone de jeu.");
+        if (roofEnabled()) {
+            roofForest(sender, 0, new Runnable() {
+                @Override
+                public void run() {
+                    tell(sender, "§7Lance maintenant §e/sds map pregen §7pour pré-générer la zone de jeu.");
+                }
+            });
+        } else {
+            sender.sendMessage("§7Lance maintenant §e/sds map pregen §7pour pré-générer la zone de jeu.");
+        }
     }
 
     private void deleteCurrent(World main) {
@@ -126,7 +146,18 @@ public class MapManager {
     /** @param radius rayon en blocs autour de 0,0 ; 0 = la moitié de la bordure de départ + 32 blocs. */
     public void pregen(final CommandSender sender, int radius) {
         if (isPregenRunning()) {
-            sender.sendMessage("§cUne pré-génération est déjà en cours (" + pregenStatus + "). §e/sds map stop §cpour l'arrêter.");
+            sender.sendMessage("§cUne génération est déjà en cours (" + pregenStatus + "). §e/sds map stop §cpour l'arrêter.");
+            return;
+        }
+        final int askedRadius = radius;
+        if (roofEnabled() && getWorld() != null && !roofDone(getWorld())) {
+            sender.sendMessage("§7La forêt noire du centre n'est pas encore faite : je la génère d'abord.");
+            roofForest(sender, 0, new Runnable() {
+                @Override
+                public void run() {
+                    pregen(sender, askedRadius);
+                }
+            });
             return;
         }
         final World w = getWorld() != null ? getWorld() : Bukkit.getWorlds().get(0);
@@ -204,12 +235,18 @@ public class MapManager {
     }
 
     public void stopPregen(CommandSender sender) {
-        if (pregenTask == null) {
-            sender.sendMessage("§7Aucune pré-génération en cours.");
+        if (pregenTask == null && roofTask == null) {
+            sender.sendMessage("§7Aucune génération en cours.");
             return;
         }
-        pregenTask.cancel();
-        pregenTask = null;
+        if (roofTask != null) {
+            roofTask.cancel();
+            roofTask = null;
+        }
+        if (pregenTask != null) {
+            pregenTask.cancel();
+            pregenTask = null;
+        }
         pregenStatus = "arrêtée à " + pregenStatus;
         sender.sendMessage("§cPré-génération arrêtée (" + pregenStatus + ").");
     }
@@ -225,6 +262,144 @@ public class MapManager {
         }
     }
 
+    // ------------------------------------------------------------------ forêt noire au centre
+
+    private static final Set<Material> ABOVE_GROUND = new HashSet<Material>(Arrays.asList(
+            Material.AIR, Material.LEAVES, Material.LEAVES_2, Material.LOG, Material.LOG_2, Material.LONG_GRASS,
+            Material.YELLOW_FLOWER, Material.RED_ROSE, Material.DOUBLE_PLANT, Material.SNOW, Material.VINE,
+            Material.DEAD_BUSH, Material.CACTUS, Material.SUGAR_CANE_BLOCK, Material.HUGE_MUSHROOM_1, Material.HUGE_MUSHROOM_2));
+    private static final Set<Material> TO_GRASS = new HashSet<Material>(Arrays.asList(
+            Material.SAND, Material.GRAVEL, Material.SNOW_BLOCK, Material.CLAY, Material.HARD_CLAY,
+            Material.STAINED_CLAY, Material.MYCEL, Material.STONE, Material.SANDSTONE, Material.DIRT));
+
+    private boolean roofEnabled() {
+        return plugin.getConfig().getBoolean("map.roofed-forest.enabled", true);
+    }
+
+    private int roofRadius() {
+        return plugin.getConfig().getInt("map.roofed-forest.radius", 300);
+    }
+
+    private static File roofMarker(World w) {
+        return new File(w.getWorldFolder(), "sds_foret_noire.done");
+    }
+
+    private static boolean roofDone(World w) {
+        return roofMarker(w).exists();
+    }
+
+    /** Bloc de sol (herbe, terre...) sous les arbres et plantes, ou null si eau ou lave. */
+    private static Block ground(World w, int x, int z) {
+        Block b = w.getBlockAt(x, Math.min(255, w.getHighestBlockYAt(x, z)), z);
+        while (b.getY() > 1 && ABOVE_GROUND.contains(b.getType())) {
+            b = b.getRelative(BlockFace.DOWN);
+        }
+        Material m = b.getType();
+        if (m == Material.WATER || m == Material.STATIONARY_WATER || m == Material.LAVA || m == Material.STATIONARY_LAVA || m == Material.ICE) {
+            return null;
+        }
+        return b;
+    }
+
+    /**
+     * Transforme le centre de la map en forêt noire : biome Roofed Forest, sol en herbe,
+     * chênes noirs serrés et quelques champignons géants. Étalé sur plusieurs ticks.
+     * @param radius 0 = valeur du config (map.roofed-forest.radius)
+     */
+    public void roofForest(final CommandSender sender, int radius, final Runnable then) {
+        final World w = getWorld();
+        if (w == null) {
+            sender.sendMessage("§cAucune map SDS. §e/sds map create §cd'abord.");
+            return;
+        }
+        if (roofTask != null) {
+            sender.sendMessage("§cLa forêt noire est déjà en cours de génération.");
+            return;
+        }
+        final int r = radius > 0 ? radius : roofRadius();
+        final int step = 5;
+        final List<int[]> cells = new ArrayList<int[]>();
+        for (int ring = 0; ring * step <= r + step; ring++) {
+            for (int cx = -ring; cx <= ring; cx++) {
+                for (int cz = -ring; cz <= ring; cz++) {
+                    if (Math.max(Math.abs(cx), Math.abs(cz)) == ring) {
+                        cells.add(new int[]{cx * step, cz * step});
+                    }
+                }
+            }
+        }
+        final int perTick = Math.max(4, plugin.getConfig().getInt("map.roofed-forest.cells-per-tick", 25));
+        final Random random = new Random(w.getSeed());
+        sender.sendMessage("§2Génération de la forêt noire au centre (rayon " + r + " blocs)...");
+
+        roofTask = new BukkitRunnable() {
+            private int i = 0;
+            private int trees = 0;
+            private int lastPercent = -1;
+
+            @Override
+            public void run() {
+                for (int n = 0; n < perTick && i < cells.size(); n++, i++) {
+                    int x0 = cells.get(i)[0], z0 = cells.get(i)[1];
+                    for (int dx = 0; dx < step; dx++) {
+                        for (int dz = 0; dz < step; dz++) {
+                            int x = x0 + dx, z = z0 + dz;
+                            if (x * x + z * z <= r * r) {
+                                w.setBiome(x, z, Biome.ROOFED_FOREST);
+                            }
+                        }
+                    }
+                    int tx = x0 + random.nextInt(step - 1), tz = z0 + random.nextInt(step - 1);
+                    if (tx * tx + tz * tz > (r - 2) * (r - 2) || random.nextInt(100) >= 88) {
+                        continue;
+                    }
+                    Block g = ground(w, tx, tz);
+                    if (g == null) {
+                        continue;
+                    }
+                    for (int ax = 0; ax <= 1; ax++) {
+                        for (int az = 0; az <= 1; az++) {
+                            Block b = w.getBlockAt(tx + ax, g.getY(), tz + az);
+                            if (TO_GRASS.contains(b.getType()) || b.getType() == Material.GRASS) {
+                                b.setType(Material.GRASS);
+                            }
+                        }
+                    }
+                    if (g.getType() != Material.GRASS) {
+                        continue;
+                    }
+                    Location at = new Location(w, tx, g.getY() + 1, tz);
+                    int roll = random.nextInt(100);
+                    TreeType type = roll < 6 ? TreeType.RED_MUSHROOM : (roll < 12 ? TreeType.BROWN_MUSHROOM : TreeType.DARK_OAK);
+                    if (w.generateTree(at, type) || w.generateTree(at, TreeType.DARK_OAK)) {
+                        trees++;
+                    }
+                }
+                int percent = (int) ((long) i * 100 / Math.max(1, cells.size()));
+                pregenStatus = "forêt noire " + percent + " %";
+                if (percent / 20 != lastPercent / 20) {
+                    lastPercent = percent;
+                    tell(sender, "§2Forêt noire : §e" + percent + " %");
+                }
+                if (i >= cells.size()) {
+                    cancel();
+                    roofTask = null;
+                    pregenStatus = "forêt noire faite";
+                    try {
+                        roofMarker(w).createNewFile();
+                    } catch (java.io.IOException e) {
+                        plugin.getLogger().warning("Impossible d'écrire le marqueur de forêt noire : " + e.getMessage());
+                    }
+                    w.save();
+                    tell(sender, "§a✔ Forêt noire terminée : " + trees + " arbres sur " + r + " blocs autour de 0,0.");
+                    if (then != null) {
+                        then.run();
+                    }
+                }
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+    }
+
     // ------------------------------------------------------------------ infos, téléportation
 
     public void info(CommandSender sender) {
@@ -236,7 +411,10 @@ public class MapManager {
             sender.sendMessage("§7Monde : §f" + w.getName() + " §7| graine : §f" + w.getSeed());
             sender.sendMessage("§7Biome au centre : §f" + w.getBiome(0, 0).name() + " §7| bordure : §f" + (int) w.getWorldBorder().getSize());
         }
-        sender.sendMessage("§7Pré-génération : §f" + pregenStatus);
+        if (w != null && roofEnabled()) {
+            sender.sendMessage("§7Forêt noire au centre : §f" + (roofDone(w) ? "faite (" + roofRadius() + " blocs)" : "pas encore faite"));
+        }
+        sender.sendMessage("§7Génération : §f" + pregenStatus);
     }
 
     public void teleport(Player p) {

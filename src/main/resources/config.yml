@@ -10,6 +10,10 @@ map:
   world-name: sds_uhc          # nom du monde créé (jamais le monde principal)
   avoid-ocean-center: true     # relance la graine si le centre tombe dans l'océan (3 essais)
   pregen-chunks-per-tick: 4    # baisse à 2 si le serveur rame pendant la pré-génération
+  roofed-forest:               # forêt noire (roofed forest) au centre, faite à la création / avant la pregen
+    enabled: true
+    radius: 300                # rayon en blocs autour de 0,0
+    cells-per-tick: 25         # baisse si le serveur rame
 
 # Nombre minimum de joueurs pour lancer /sds start
 min-players: 2

@@ -164,6 +164,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 | `/sds compo reset` | Revient à la composition du config.yml | `sds.compo` |
 | `/sds map create [graine]` | Crée une nouvelle map (sans océan au centre) | `sds.map` |
 | `/sds map pregen [rayon]` | Pré-génère la map autour de 0,0 | `sds.map` |
+| `/sds map roof [rayon]` | Refait la forêt noire du centre (300 blocs par défaut) | `sds.map` |
 | `/sds map stop` / `tp` / `info` | Arrête la pré-génération, téléporte sur la map, affiche l'état | `sds.map` |
 | `/sds reload` | Recharge le config et la composition | `sds.reload` |
 
@@ -171,8 +172,8 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 
 ### Préparer une partie
 
-1. `/sds map create` : crée une map neuve. Si le centre tombe dans l'océan, une autre graine est essayée (3 essais au maximum).
-2. `/sds map pregen` : pré-génère toute la zone de la bordure (environ 4 minutes pour 2000 × 2000). La progression s'affiche tous les 10 %. Baisse `map.pregen-chunks-per-tick` si le serveur rame.
+1. `/sds map create` : crée une map neuve. Si le centre tombe dans l'océan, une autre graine est essayée (3 essais au maximum). Ensuite, une **forêt noire** (roofed forest) est générée automatiquement sur 300 blocs autour de 0,0 : biome Roofed Forest, sol en herbe, chênes noirs serrés et quelques champignons géants.
+2. `/sds map pregen` : fait d'abord la forêt noire si elle manque, puis pré-génère toute la zone de la bordure (environ 4 minutes pour 2000 × 2000). La progression s'affiche tous les 10 %. Baisse `map.pregen-chunks-per-tick` si le serveur rame.
 3. `/sds compo edit` : dans le coffre, clic gauche pour ajouter un rôle, clic droit pour le retirer. Le Chevalier Sacré et le Démon Écarlate peuvent être mis plusieurs fois. Le bouton diamant prend automatiquement autant de rôles que de joueurs connectés. Le choix est enregistré dans `composition.yml` et passe avant la liste du config.
 4. `/sds start`.
 
