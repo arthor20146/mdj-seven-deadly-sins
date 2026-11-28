@@ -9,6 +9,7 @@ public final class SDSUHC extends JavaPlugin {
     private MapManager maps;
     private CompoMenu compo;
     private SettingsMenu settings;
+    private Scenarios scenarios;
 
     @Override
     public void onEnable() {
@@ -24,6 +25,8 @@ public final class SDSUHC extends JavaPlugin {
         getServer().getPluginManager().registerEvents(compo, this);
         settings = new SettingsMenu(this);
         getServer().getPluginManager().registerEvents(settings, this);
+        scenarios = new Scenarios(this);
+        getServer().getPluginManager().registerEvents(scenarios, this);
         SDSCommand cmd = new SDSCommand(this);
         getCommand("sds").setExecutor(cmd);
         getCommand("sds").setTabCompleter(cmd);
@@ -42,6 +45,10 @@ public final class SDSUHC extends JavaPlugin {
     public void reloadConfig() {
         super.reloadConfig();
         SettingsMenu.applyOverrides(this, super.getConfig());
+    }
+
+    public Scenarios getScenarios() {
+        return scenarios;
     }
 
     public SettingsMenu getSettings() {

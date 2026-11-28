@@ -65,6 +65,16 @@ public class SDSCommand implements TabExecutor {
             case "compo":
                 compo(sender, sub2);
                 return true;
+            case "scenarios":
+            case "scenario":
+            case "sc":
+                if (sender instanceof Player) {
+                    plugin.getScenarios().open((Player) sender);
+                } else {
+                    String sc = Scenarios.activeNames(plugin);
+                    sender.sendMessage("§6Scénarios actifs : §f" + (sc.isEmpty() ? "aucun" : sc));
+                }
+                return true;
             case "config":
             case "reglages":
             case "settings":
@@ -266,6 +276,7 @@ public class SDSCommand implements TabExecutor {
         s.sendMessage("§e/sds pouvoir §7- utiliser son pouvoir");
         s.sendMessage("§e/sds demon §7- transformation de Meliodas");
         s.sendMessage("§e/sds compo §7- composition de la partie");
+        s.sendMessage("§e/sds scenarios §7- scénarios de la partie");
         boolean admin = s.hasPermission("sds.admin");
         if (admin || s.hasPermission("sds.start") || s.hasPermission("sds.stop")) {
             s.sendMessage("§c/sds start §7| §c/sds stop §7- gérer la partie");
@@ -294,7 +305,7 @@ public class SDSCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options;
         if (args.length == 1) {
-            options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "compo"));
+            options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "compo", "scenarios"));
             if (sender.hasPermission("sds.admin")) {
                 options.addAll(Arrays.asList("start", "stop", "config", "map", "revive", "stuff", "reload"));
             }

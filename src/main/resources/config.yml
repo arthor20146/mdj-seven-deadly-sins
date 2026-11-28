@@ -39,6 +39,11 @@ starter-food: 32
 # Épées, haches et arcs incassables pour tout le monde (les Trésors Sacrés le sont toujours)
 unbreakable-weapons: true
 
+# Scénarios (se changent aussi en jeu avec /sds scenarios)
+scenarios:
+  cut-clean: false     # fer et or déjà en lingots, viande des animaux déjà cuite
+  hasty-boys: false    # pioches et haches fabriquées : Efficacité III et Solidité II
+
 border:
   start-size: 2000            # taille totale (2000 = de -1000 à +1000)
   final-size: 200

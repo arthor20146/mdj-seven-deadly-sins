@@ -160,6 +160,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 | `/sds compo` | Composition prévue, ou rôles en jeu pendant la partie | aucune |
 | `/sds start` | Lance la partie avec les joueurs connectés | `sds.start` |
 | `/sds stop` | Arrête la partie | `sds.stop` |
+| `/sds scenarios` | Menu des scénarios (Cut Clean, Hasty Boys) | aucune pour voir, `sds.config` pour changer |
 | `/sds config` | Menu des réglages : PvP, rôles, bordure, stuff, map | `sds.config` |
 | `/sds compo edit` | Ouvre le menu de composition | `sds.compo` |
 | `/sds compo reset` | Revient à la composition du config.yml | `sds.compo` |
@@ -192,12 +193,21 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 | Stuff | limites on/off, Sharpness diamant / fer, Protection diamant / fer, Power, Punch, Fire Aspect, Flame, potions de force, pomme de Notch, armes incassables |
 | Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre |
 
-En bas : réglages par défaut, accès à la composition, résumé, bouton pour lancer la partie. Chaque clic est enregistré tout de suite dans `reglages.yml`, qui passe avant le config.yml (supprime-le pour revenir au config). Les réglages sont verrouillés pendant une partie. Les réglages de la map comptent au prochain `/sds map create`.
+En bas : réglages par défaut, scénarios, accès à la composition, résumé, bouton pour lancer la partie. Chaque clic est enregistré tout de suite dans `reglages.yml`, qui passe avant le config.yml (supprime-le pour revenir au config). Les réglages sont verrouillés pendant une partie. Les réglages de la map comptent au prochain `/sds map create`.
+
+### Scénarios (`/sds scenarios`)
+
+Menu ouvert par `/sds scenarios` ou par le bouton four du menu `/sds config`. Tout le monde peut voir les scénarios actifs ; il faut `sds.config` pour les changer. Ils se changent même pendant la partie (annonce dans le chat) et sont rappelés au lancement.
+
+| Scénario | Effet |
+| --- | --- |
+| **Cut Clean** | Le minerai de fer et d'or tombe directement en lingots (avec l'XP). La viande des animaux tombe déjà cuite (bœuf, porc, poulet, mouton, lapin). Le Toucher de soie garde le minerai. |
+| **Hasty Boys** | Les pioches et les haches fabriquées sont déjà enchantées Efficacité III et Solidité II. |
 
 ### Revive et stuff max
 
 - `/sds revive <joueur>` : le joueur revient en survie à l'endroit de sa mort avec l'inventaire, l'armure, la vie max et le niveau qu'il avait en mourant (son rôle et son pouvoir aussi). Les objets restés au sol à moins de 8 blocs sont supprimés pour éviter les doublons. Il a 10 s de Résistance V au retour. Les kills et les effets de sa mort (par exemple Elizabeth morte pour Meliodas) ne sont pas annulés.
-- `/sds stuff [joueur|all]` : donne le stuff max autorisé par les limites : casque et jambières en fer Prot III, plastron et bottes en diamant Prot II, épée en diamant Sharpness III, arc Power III Punch I, 64 flèches, 12 pommes d'or, seau d'eau, seau de lave, 64 cobble, 64 planches, 64 steaks, pioche en diamant et hache en fer Efficacité II. Sans argument, c'est pour toi ; `all` le donne à tous les joueurs en vie. Les niveaux suivent la section `limits` du config.
+- `/sds stuff [joueur|all]` : donne le stuff max autorisé par les limites : casque et jambières en fer Prot III, plastron et bottes en diamant Prot II, 2 épées en diamant Sharpness III, 2 arcs Power III Punch I, 64 flèches, 64 pommes d'or, 64 carottes, 4 seaux d'eau, pioche et hache en diamant Efficacité III Solidité II, 64 charbon, 64 fer, 64 diamants, 64 or, 6 stacks de bûches (rangés comme le kit de référence ; le pouvoir et les Trésors Sacrés sont gardés). Sans argument, c'est pour toi ; `all` le donne à tous les joueurs en vie. Les niveaux suivent la section `limits` du config.
 
 ## Stuff et limites
 

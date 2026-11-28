@@ -152,6 +152,10 @@ public class GameManager {
 
         state = State.PLAYING;
         broadcast("§6§l» La partie commence ! §7" + players.size() + " joueurs.");
+        String sc = Scenarios.activeNames(plugin);
+        if (!sc.isEmpty()) {
+            broadcast("§6§l» Scénarios : §e" + sc);
+        }
         broadcast("§7Révélation des rôles et PvP : §f" + Util.format(Math.min(rolesTime, pvpTime)) + "§7.");
         if (limits.isEnabled()) {
             broadcast(limits.describe());
@@ -605,40 +609,91 @@ public class GameManager {
 
     // ------------------------------------------------------------------ stuff max
 
-    /** Donne le stuff maximum autorisé par les limites du mode (armure inversée fer / diamant). */
+    /**
+     * Donne le kit de gen, rangé case par case, avec les enchantements maximum autorisés par les limites.
+     * Le pouvoir et les Trésors Sacrés du joueur sont gardés.
+     */
     public void giveMaxStuff(Player p) {
+        if (state != State.PLAYING) {
+            limits.load(plugin.getConfig()); // limites à jour même avant /sds start
+        }
         PlayerInventory inv = p.getInventory();
+        List<ItemStack> keep = new ArrayList<ItemStack>();
+        for (ItemStack it : inv.getContents()) {
+            if (it != null && (Util.isPowerItem(it) || SacredTreasures.isTreasure(it))) {
+                keep.add(it);
+            }
+        }
+        inv.clear();
+
+        // armure inversée : fer en haut et en bas des jambes, diamant au plastron et aux bottes
         inv.setHelmet(ench(Material.IRON_HELMET, Enchantment.PROTECTION_ENVIRONMENTAL));
         inv.setChestplate(ench(Material.DIAMOND_CHESTPLATE, Enchantment.PROTECTION_ENVIRONMENTAL));
         inv.setLeggings(ench(Material.IRON_LEGGINGS, Enchantment.PROTECTION_ENVIRONMENTAL));
         inv.setBoots(ench(Material.DIAMOND_BOOTS, Enchantment.PROTECTION_ENVIRONMENTAL));
 
-        ItemStack sword = ench(Material.DIAMOND_SWORD, Enchantment.DAMAGE_ALL);
+        // barre d'action
+        inv.setItem(0, maxSword());
+        inv.setItem(1, new ItemStack(Material.GOLDEN_APPLE, 64));
+        inv.setItem(2, maxBow());
+        inv.setItem(4, new ItemStack(Material.WATER_BUCKET));
+        inv.setItem(5, tool(Material.DIAMOND_PICKAXE));
+        inv.setItem(6, tool(Material.DIAMOND_AXE));
+        inv.setItem(7, new ItemStack(Material.CARROT_ITEM, 64));
+
+        // 1re ligne : charbon, fer, seau d'eau, 3 stacks de bûches
+        inv.setItem(9, new ItemStack(Material.COAL, 64));
+        inv.setItem(10, new ItemStack(Material.IRON_INGOT, 64));
+        inv.setItem(13, new ItemStack(Material.WATER_BUCKET));
+        inv.setItem(15, new ItemStack(Material.LOG, 64));
+        inv.setItem(16, new ItemStack(Material.LOG, 64));
+        inv.setItem(17, new ItemStack(Material.LOG, 64));
+        // 2e ligne : diamants, or, seau d'eau, 3 stacks de bûches
+        inv.setItem(18, new ItemStack(Material.DIAMOND, 64));
+        inv.setItem(19, new ItemStack(Material.GOLD_INGOT, 64));
+        inv.setItem(22, new ItemStack(Material.WATER_BUCKET));
+        inv.setItem(24, new ItemStack(Material.LOG, 64));
+        inv.setItem(25, new ItemStack(Material.LOG, 64));
+        inv.setItem(26, new ItemStack(Material.LOG, 64));
+        // 3e ligne : épée et arc de rechange, flèches, seau d'eau
+        inv.setItem(27, maxSword());
+        inv.setItem(28, maxBow());
+        inv.setItem(29, new ItemStack(Material.ARROW, 64));
+        inv.setItem(31, new ItemStack(Material.WATER_BUCKET));
+
+        // le pouvoir et les trésors reviennent dans les cases libres (3 et 8 en premier)
+        int[] free = {3, 8, 11, 12, 14, 20, 21, 23, 30, 32, 33, 34, 35};
+        int i = 0;
+        for (ItemStack it : keep) {
+            if (i < free.length) {
+                inv.setItem(free[i++], it);
+            } else {
+                p.getWorld().dropItem(p.getLocation(), it);
+            }
+        }
+        p.updateInventory();
+        p.sendMessage("§a✦ Tu as reçu le stuff maximum autorisé.");
+    }
+
+    private ItemStack maxSword() {
+        return ench(Material.DIAMOND_SWORD, Enchantment.DAMAGE_ALL);
+    }
+
+    private ItemStack maxBow() {
         ItemStack bow = ench(Material.BOW, Enchantment.ARROW_DAMAGE);
         int punch = limits.maxLevel(Material.BOW, Enchantment.ARROW_KNOCKBACK);
         if (punch > 0) {
             bow.addUnsafeEnchantment(Enchantment.ARROW_KNOCKBACK, punch);
         }
-        ItemStack pick = new ItemStack(Material.DIAMOND_PICKAXE);
-        pick.addUnsafeEnchantment(Enchantment.DIG_SPEED, 2);
-        ItemStack axe = new ItemStack(Material.IRON_AXE);
-        axe.addUnsafeEnchantment(Enchantment.DIG_SPEED, 2);
+        return bow;
+    }
 
-        List<ItemStack> items = new ArrayList<ItemStack>(Arrays.asList(
-                sword, bow,
-                new ItemStack(Material.GOLDEN_APPLE, 12),
-                new ItemStack(Material.WATER_BUCKET),
-                new ItemStack(Material.LAVA_BUCKET),
-                new ItemStack(Material.COBBLESTONE, 64),
-                new ItemStack(Material.WOOD, 64),
-                new ItemStack(Material.COOKED_BEEF, 64),
-                pick, axe,
-                new ItemStack(Material.ARROW, 64)));
-        for (ItemStack overflow : inv.addItem(items.toArray(new ItemStack[0])).values()) {
-            p.getWorld().dropItem(p.getLocation(), overflow);
-        }
-        p.updateInventory();
-        p.sendMessage("§a✦ Tu as reçu le stuff maximum autorisé.");
+    /** Outil avec les enchantements du scénario Hasty Boys : Efficacité III et Solidité II. */
+    private static ItemStack tool(Material m) {
+        ItemStack it = new ItemStack(m);
+        it.addUnsafeEnchantment(Enchantment.DIG_SPEED, Scenarios.HASTY_EFFICIENCY);
+        it.addUnsafeEnchantment(Enchantment.DURABILITY, Scenarios.HASTY_UNBREAKING);
+        return it;
     }
 
     /** Objet enchanté au niveau maximum autorisé par les limites (rien si l'enchantement est interdit). */

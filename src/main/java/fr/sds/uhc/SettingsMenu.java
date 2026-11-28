@@ -32,7 +32,7 @@ public class SettingsMenu implements Listener {
 
     private static final String TITLE = "§8Réglages de la partie";
     private static final String FILE = "reglages.yml";
-    private static final int S_RESET = 45, S_COMPO = 47, S_INFO = 49, S_START = 51, S_CLOSE = 53;
+    private static final int S_RESET = 45, S_SCEN = 46, S_COMPO = 47, S_INFO = 49, S_START = 51, S_CLOSE = 53;
 
     /** Un réglage du config : nombre (min, max, pas, grand pas) ou interrupteur. */
     private static final class Setting {
@@ -159,11 +159,15 @@ public class SettingsMenu implements Listener {
     }
 
     private void set(Setting s, int v) {
-        Object val = s.bool ? (Object) (v == 1) : (Object) v;
-        plugin.getConfig().set(s.key, val);
+        saveOverride(plugin, s.key, s.bool ? (Object) (v == 1) : (Object) v);
+    }
+
+    /** Change une valeur du config en mémoire et l'enregistre dans reglages.yml. */
+    public static void saveOverride(SDSUHC plugin, String key, Object val) {
+        plugin.getConfig().set(key, val);
         File f = new File(plugin.getDataFolder(), FILE);
         YamlConfiguration y = f.exists() ? YamlConfiguration.loadConfiguration(f) : new YamlConfiguration();
-        y.set(s.key, val);
+        y.set(key, val);
         try {
             if (!plugin.getDataFolder().exists()) {
                 plugin.getDataFolder().mkdirs();
@@ -206,6 +210,8 @@ public class SettingsMenu implements Listener {
         FileConfiguration c = plugin.getConfig();
         boolean playing = GameManager.get().isPlaying();
         inv.setItem(S_RESET, button(Material.REDSTONE_BLOCK, 0, "§cRéglages par défaut", "§7Revient aux valeurs du config.yml."));
+        String sc = Scenarios.activeNames(plugin);
+        inv.setItem(S_SCEN, button(Material.FURNACE, 0, "§6Scénarios", "§7Cut Clean, Hasty Boys...", sc.isEmpty() ? "§8Aucun scénario actif" : "§aActifs : §f" + sc));
         inv.setItem(S_COMPO, button(Material.NETHER_STAR, 0, "§dComposition", "§7Ouvre le menu des rôles.", "§8(" + plugin.getCompo().getComposition().size() + " rôles choisis)"));
         inv.setItem(S_INFO, button(Material.PAPER, 0, "§fRésumé",
                 "§7PvP et pouvoirs : §f" + c.getInt("pvp-minute", 20) + " min",
@@ -213,6 +219,7 @@ public class SettingsMenu implements Listener {
                 "§7Bordure : §f" + c.getInt("border.start-size", 2000) + " §7→ §f" + c.getInt("border.final-size", 200)
                         + " §7de §f" + c.getInt("border.shrink-start-minute", 60) + " §7à §f"
                         + (c.getInt("border.shrink-start-minute", 60) + c.getInt("border.shrink-duration-minutes", 40)) + " min",
+                "§7Scénarios : §f" + (sc.isEmpty() ? "aucun" : sc),
                 playing ? "§cPartie en cours : réglages verrouillés." : "§aModifiable : la partie n'a pas commencé."));
         inv.setItem(S_START, button(playing ? Material.COAL_BLOCK : Material.EMERALD_BLOCK, 0,
                 playing ? "§7Partie en cours" : "§a§lLancer la partie", playing ? "§7Utilise /sds stop pour l'arrêter." : "§7Comme /sds start."));
@@ -287,6 +294,15 @@ public class SettingsMenu implements Listener {
         }
         if (!p.hasPermission("sds.config") && !p.hasPermission("sds.admin")) {
             p.sendMessage("§cTu n'as pas la permission de modifier les réglages (sds.config).");
+            return;
+        }
+        if (slot == S_SCEN) {
+            Bukkit.getScheduler().runTask(plugin, new Runnable() {
+                @Override
+                public void run() {
+                    plugin.getScenarios().open(p);
+                }
+            });
             return;
         }
         if (slot == S_COMPO) {
