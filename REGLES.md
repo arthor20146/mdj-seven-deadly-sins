@@ -207,7 +207,7 @@ Menu ouvert par `/sds scenarios` ou par le bouton four du menu `/sds config`. To
 ### Revive et stuff max
 
 - `/sds revive <joueur>` : le joueur revient en survie à l'endroit de sa mort avec l'inventaire, l'armure, la vie max et le niveau qu'il avait en mourant (son rôle et son pouvoir aussi). Les objets restés au sol à moins de 8 blocs sont supprimés pour éviter les doublons. Il a 10 s de Résistance V au retour. Les kills et les effets de sa mort (par exemple Elizabeth morte pour Meliodas) ne sont pas annulés.
-- `/sds stuff [joueur|all]` : donne le stuff max autorisé par les limites : casque et jambières en fer Prot III, plastron et bottes en diamant Prot II, 2 épées en diamant Sharpness III, 2 arcs Power III Punch I, 64 flèches, 64 pommes d'or, 64 carottes, 4 seaux d'eau, pioche et hache en diamant Efficacité III Solidité II, 64 charbon, 64 fer, 64 diamants, 64 or, 6 stacks de bûches (rangés comme le kit de référence ; le pouvoir et les Trésors Sacrés sont gardés). Sans argument, c'est pour toi ; `all` le donne à tous les joueurs en vie. Les niveaux suivent la section `limits` du config.
+- `/sds stuff [joueur|all]` : donne le stuff max autorisé par les limites : casque et jambières en fer Prot III, plastron et bottes en diamant Prot II, 2 épées en diamant Sharpness III, 2 arcs Power III (sans Punch), 64 flèches, 64 pommes d'or, 64 carottes dorées, 4 seaux d'eau, pioche et hache en diamant Efficacité III Solidité II, 64 charbon, 64 fer, 64 diamants, 64 or, 6 stacks de bûches (rangés comme le kit de référence ; le pouvoir et les Trésors Sacrés sont gardés). Sans argument, c'est pour toi ; `all` le donne à tous les joueurs en vie. Les niveaux suivent la section `limits` du config.
 
 ## Stuff et limites
 

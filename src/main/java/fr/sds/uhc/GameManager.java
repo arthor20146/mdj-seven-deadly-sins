@@ -639,7 +639,7 @@ public class GameManager {
         inv.setItem(4, new ItemStack(Material.WATER_BUCKET));
         inv.setItem(5, tool(Material.DIAMOND_PICKAXE));
         inv.setItem(6, tool(Material.DIAMOND_AXE));
-        inv.setItem(7, new ItemStack(Material.CARROT_ITEM, 64));
+        inv.setItem(7, new ItemStack(Material.GOLDEN_CARROT, 64));
 
         // 1re ligne : charbon, fer, seau d'eau, 3 stacks de bûches
         inv.setItem(9, new ItemStack(Material.COAL, 64));
@@ -679,13 +679,9 @@ public class GameManager {
         return ench(Material.DIAMOND_SWORD, Enchantment.DAMAGE_ALL);
     }
 
+    /** Arc du kit : Power au maximum autorisé, sans Punch. */
     private ItemStack maxBow() {
-        ItemStack bow = ench(Material.BOW, Enchantment.ARROW_DAMAGE);
-        int punch = limits.maxLevel(Material.BOW, Enchantment.ARROW_KNOCKBACK);
-        if (punch > 0) {
-            bow.addUnsafeEnchantment(Enchantment.ARROW_KNOCKBACK, punch);
-        }
-        return bow;
+        return ench(Material.BOW, Enchantment.ARROW_DAMAGE);
     }
 
     /** Outil avec les enchantements du scénario Hasty Boys : Efficacité III et Solidité II. */
