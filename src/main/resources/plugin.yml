@@ -1,5 +1,5 @@
 name: SevenDeadlySinsUHC
-version: 1.4.1
+version: 1.4.2
 main: fr.sds.uhc.SDSUHC
 description: UHC à rôles Seven Deadly Sins pour Minecraft 1.8.9
 commands:
@@ -16,10 +16,7 @@ permissions:
       sds.map: true
       sds.compo: true
       sds.config: true
-      sds.config:
-    description: Menu des réglages et des scénarios (/sds config)
-    default: op
-  sds.revive: true
+      sds.revive: true
       sds.stuff: true
       sds.reload: true
   sds.start:
@@ -33,6 +30,9 @@ permissions:
     default: op
   sds.compo:
     description: Modifier la composition (/sds compo edit et reset)
+    default: op
+  sds.config:
+    description: Menu des réglages et des scénarios (/sds config)
     default: op
   sds.revive:
     description: Ressusciter un joueur mort (/sds revive)
