@@ -1,6 +1,9 @@
 # ============================================
 #  UHC Seven Deadly Sins - configuration
 # ============================================
+# La plupart de ces réglages se changent aussi en jeu avec /sds config.
+# Les choix faits dans ce menu sont enregistrés dans reglages.yml et passent
+# avant les valeurs ci-dessous (supprime reglages.yml pour revenir à ce fichier).
 
 # Monde où se joue la partie si aucune map n'a été créée avec /sds map create (vide = monde principal)
 world: ""

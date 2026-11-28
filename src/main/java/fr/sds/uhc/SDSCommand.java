@@ -65,6 +65,15 @@ public class SDSCommand implements TabExecutor {
             case "compo":
                 compo(sender, sub2);
                 return true;
+            case "config":
+            case "reglages":
+            case "settings":
+                if (!(sender instanceof Player)) {
+                    sender.sendMessage("§cLe menu des réglages s'ouvre en jeu.");
+                } else if (allowed(sender, "sds.config")) {
+                    plugin.getSettings().open((Player) sender);
+                }
+                return true;
             case "revive":
                 if (allowed(sender, "sds.revive")) {
                     revive(sender, args);
@@ -261,6 +270,9 @@ public class SDSCommand implements TabExecutor {
         if (admin || s.hasPermission("sds.start") || s.hasPermission("sds.stop")) {
             s.sendMessage("§c/sds start §7| §c/sds stop §7- gérer la partie");
         }
+        if (admin || s.hasPermission("sds.config")) {
+            s.sendMessage("§c/sds config §7- menu des réglages (PvP, rôles, bordure, stuff, map)");
+        }
         if (admin || s.hasPermission("sds.compo")) {
             s.sendMessage("§c/sds compo edit §7| §c/sds compo reset §7- choisir la composition");
         }
@@ -284,7 +296,7 @@ public class SDSCommand implements TabExecutor {
         if (args.length == 1) {
             options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "compo"));
             if (sender.hasPermission("sds.admin")) {
-                options.addAll(Arrays.asList("start", "stop", "map", "revive", "stuff", "reload"));
+                options.addAll(Arrays.asList("start", "stop", "config", "map", "revive", "stuff", "reload"));
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("map")) {
             options = Arrays.asList("create", "pregen", "roof", "stop", "tp", "info");

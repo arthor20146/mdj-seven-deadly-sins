@@ -127,6 +127,7 @@ Dans IntelliJ : « Open » sur le dossier, il reconnaît le `pom.xml`, puis Mave
 | `/sds compo` | Composition prévue, ou rôles en jeu pendant la partie | aucune |
 | `/sds start` | Lance la partie avec les joueurs connectés | `sds.start` |
 | `/sds stop` | Arrête la partie | `sds.stop` |
+| `/sds config` | Menu des réglages : PvP, rôles, bordure, stuff, map | `sds.config` |
 | `/sds compo edit` | Ouvre le menu de composition | `sds.compo` |
 | `/sds compo reset` | Revient à la composition du config.yml | `sds.compo` |
 | `/sds map create [graine]` | Crée une nouvelle map (sans océan au centre) | `sds.map` |
@@ -143,8 +144,22 @@ Dans IntelliJ : « Open » sur le dossier, il reconnaît le `pom.xml`, puis Mave
 
 1. `/sds map create` : crée une map neuve. Si le centre tombe dans l'océan, une autre graine est essayée (3 essais au maximum). La **forêt noire** (roofed forest) des 300 blocs autour de 0,0 est générée **directement avec les chunks** : biome Roofed Forest, sol en herbe, chênes noirs serrés et quelques champignons géants. Pas de deuxième passe à attendre.
 2. `/sds map pregen` : pré-génère (forêt noire comprise) toute la zone de la bordure (environ 4 minutes pour 2000 × 2000). La progression s'affiche tous les 10 %. Baisse `map.pregen-chunks-per-tick` si le serveur rame.
-3. `/sds compo edit` : dans le coffre, clic gauche pour ajouter un rôle, clic droit pour le retirer. Le Chevalier Sacré et le Démon Écarlate peuvent être mis plusieurs fois. Le bouton diamant prend automatiquement autant de rôles que de joueurs connectés. Le choix est enregistré dans `composition.yml` et passe avant la liste du config.
-4. `/sds start`.
+3. `/sds config` : règle le PvP, les rôles, la bordure et les limites (voir plus bas).
+4. `/sds compo edit` : dans le coffre, clic gauche pour ajouter un rôle, clic droit pour le retirer. Le Chevalier Sacré et le Démon Écarlate peuvent être mis plusieurs fois. Le bouton diamant prend automatiquement autant de rôles que de joueurs connectés. Le choix est enregistré dans `composition.yml` et passe avant la liste du config.
+5. `/sds start` (ou le bouton vert du menu `/sds config`).
+
+### Menu des réglages (`/sds config`)
+
+`/sds config` ouvre un coffre pour régler la partie sans toucher au config.yml. Clic gauche = augmenter, clic droit = baisser, Shift + clic = grand pas ; les interrupteurs changent d'un clic.
+
+| Ligne | Réglages |
+| --- | --- |
+| Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ |
+| Bordure | taille de départ, taille finale, minute du début de la réduction, durée de la réduction |
+| Stuff | limites on/off, Sharpness diamant / fer, Protection diamant / fer, Power, Punch, Fire Aspect, Flame, potions de force, pomme de Notch, armes incassables |
+| Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre |
+
+En bas : réglages par défaut, accès à la composition, résumé, bouton pour lancer la partie. Chaque clic est enregistré tout de suite dans `reglages.yml`, qui passe avant le config.yml (supprime-le pour revenir au config). Les réglages sont verrouillés pendant une partie. Les réglages de la map comptent au prochain `/sds map create`.
 
 ### Revive et stuff max
 
@@ -173,6 +188,7 @@ fr/sds/uhc/
   Limits.java            limites d'enchantement et objets interdits
   MapManager.java        création et pré-génération de la map
   CompoMenu.java         menu de composition (/sds compo edit)
+  SettingsMenu.java      menu des réglages (/sds config), enregistré dans reglages.yml
   roles/
     Role.java            classe de base (méthodes à surcharger)
     RoleRegistry.java    identifiants du config.yml -> classes

@@ -8,6 +8,7 @@ public final class SDSUHC extends JavaPlugin {
     private GameManager game;
     private MapManager maps;
     private CompoMenu compo;
+    private SettingsMenu settings;
 
     @Override
     public void onEnable() {
@@ -21,6 +22,8 @@ public final class SDSUHC extends JavaPlugin {
         game = new GameManager(this);
         getServer().getPluginManager().registerEvents(new GameListener(game), this);
         getServer().getPluginManager().registerEvents(compo, this);
+        settings = new SettingsMenu(this);
+        getServer().getPluginManager().registerEvents(settings, this);
         SDSCommand cmd = new SDSCommand(this);
         getCommand("sds").setExecutor(cmd);
         getCommand("sds").setTabCompleter(cmd);
@@ -32,6 +35,17 @@ public final class SDSUHC extends JavaPlugin {
         if (game != null) {
             game.stop(false);
         }
+    }
+
+    /** Recharge config.yml puis applique par-dessus les réglages faits en jeu (reglages.yml). */
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        SettingsMenu.applyOverrides(this, super.getConfig());
+    }
+
+    public SettingsMenu getSettings() {
+        return settings;
     }
 
     public static SDSUHC get() {
