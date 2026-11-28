@@ -33,6 +33,9 @@ invincibility-seconds: 30
 # Steaks donnés au départ
 starter-food: 32
 
+# Épées, haches et arcs incassables pour tout le monde (les Trésors Sacrés le sont toujours)
+unbreakable-weapons: true
+
 border:
   start-size: 2000            # taille totale (2000 = de -1000 à +1000)
   final-size: 200

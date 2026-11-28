@@ -103,6 +103,7 @@ Réglables dans la section `limits` du `config.yml` (`enabled: false` pour tout 
 | Autres armures | Protection III max |
 | Arc | Puissance III, Frappe I |
 | Interdits | Aura de feu, Flamme, potions de Force (poudre de blaze bloquée dans l'alambic), pomme de Notch |
+| Incassables | Toutes les épées, haches et arcs, ainsi que les Trésors Sacrés |
 
 Stuff type en fin de partie : plastron et bottes en diamant Protection II, casque et jambières en fer Protection III, épée en diamant Tranchant III (ou le Trésor Sacré), arc Puissance III.
 

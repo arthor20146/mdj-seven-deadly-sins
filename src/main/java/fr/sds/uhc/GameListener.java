@@ -292,11 +292,19 @@ public class GameListener implements Listener {
         }
     }
 
-    /** Les Trésors Sacrés sont incassables. */
+    /** Trésors Sacrés, épées, haches et arcs ne s'usent jamais (réglage unbreakable-weapons). */
     @EventHandler
     public void onItemDamage(PlayerItemDamageEvent e) {
-        if (SacredTreasures.isTreasure(e.getItem())) {
+        ItemStack it = e.getItem();
+        if (SacredTreasures.isTreasure(it)) {
             e.setCancelled(true);
+            return;
+        }
+        if (it != null && game.getPlugin().getConfig().getBoolean("unbreakable-weapons", true)) {
+            String n = it.getType().name();
+            if (n.endsWith("_SWORD") || n.endsWith("_AXE") || it.getType() == Material.BOW) {
+                e.setCancelled(true);
+            }
         }
     }
 

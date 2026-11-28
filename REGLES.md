@@ -188,6 +188,7 @@ Les enchantements sont plafonnés à Tranchant III et Puissance III. Le plugin v
 | Autres armures | Protection III |
 | Arc | Puissance III, Frappe I |
 | Interdits | Aura de feu, Flamme, potions de Force, pomme de Notch |
+| Incassables | Toutes les épées, haches et arcs, ainsi que les Trésors Sacrés |
 
 **Stuff type en fin de partie :** plastron et bottes en diamant Protection II, casque et jambières en fer Protection III, épée en diamant Tranchant III (ou le Trésor Sacré), arc Puissance III, 8 à 12 pommes dorées.
 
