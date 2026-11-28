@@ -2,6 +2,8 @@ package fr.sds.uhc;
 
 import fr.sds.uhc.roles.PechesRoles;
 import fr.sds.uhc.roles.Role;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -62,6 +64,16 @@ public class SDSCommand implements TabExecutor {
                 return true;
             case "compo":
                 compo(sender, sub2);
+                return true;
+            case "revive":
+                if (allowed(sender, "sds.revive")) {
+                    revive(sender, args);
+                }
+                return true;
+            case "stuff":
+                if (allowed(sender, "sds.stuff")) {
+                    stuff(sender, args);
+                }
                 return true;
             default:
                 break;
@@ -181,6 +193,45 @@ public class SDSCommand implements TabExecutor {
         }
     }
 
+    private void revive(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage("§cUsage : /sds revive <joueur>");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage("§c" + args[1] + " n'est pas connecté.");
+            return;
+        }
+        game.revive(sender, target);
+    }
+
+    private void stuff(CommandSender sender, String[] args) {
+        String who = args.length > 1 ? args[1] : (sender instanceof Player ? sender.getName() : "all");
+        if (who.equalsIgnoreCase("all") || who.equals("*")) {
+            int n = 0;
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                GamePlayer gp = game.get(p);
+                boolean inGame = gp != null && gp.isAlive();
+                if (game.isPlaying() ? inGame : p.getGameMode() != GameMode.SPECTATOR) {
+                    game.giveMaxStuff(p);
+                    n++;
+                }
+            }
+            sender.sendMessage("§aStuff max donné à " + n + " joueur(s).");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(who);
+        if (target == null) {
+            sender.sendMessage("§c" + who + " n'est pas connecté.");
+            return;
+        }
+        game.giveMaxStuff(target);
+        if (target != sender) {
+            sender.sendMessage("§aStuff max donné à " + target.getName() + ".");
+        }
+    }
+
     private void showRolesInGame(CommandSender sender) {
         Map<Camp, List<String>> byCamp = new LinkedHashMap<Camp, List<String>>();
         for (Camp c : Camp.values()) {
@@ -216,6 +267,12 @@ public class SDSCommand implements TabExecutor {
         if (admin || s.hasPermission("sds.map")) {
             s.sendMessage("§c/sds map §7- créer et pré-générer la map");
         }
+        if (admin || s.hasPermission("sds.revive")) {
+            s.sendMessage("§c/sds revive <joueur> §7- ressusciter un joueur mort");
+        }
+        if (admin || s.hasPermission("sds.stuff")) {
+            s.sendMessage("§c/sds stuff [joueur|all] §7- donner le stuff max autorisé");
+        }
         if (admin || s.hasPermission("sds.reload")) {
             s.sendMessage("§c/sds reload §7- recharger le config");
         }
@@ -227,19 +284,30 @@ public class SDSCommand implements TabExecutor {
         if (args.length == 1) {
             options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "compo"));
             if (sender.hasPermission("sds.admin")) {
-                options.addAll(Arrays.asList("start", "stop", "map", "reload"));
+                options.addAll(Arrays.asList("start", "stop", "map", "revive", "stuff", "reload"));
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("map")) {
             options = Arrays.asList("create", "pregen", "roof", "stop", "tp", "info");
         } else if (args.length == 2 && args[0].equalsIgnoreCase("compo")) {
             options = Arrays.asList("edit", "reset");
+        } else if (args.length == 2 && (args[0].equalsIgnoreCase("revive") || args[0].equalsIgnoreCase("stuff"))) {
+            options = new ArrayList<String>();
+            if (args[0].equalsIgnoreCase("stuff")) {
+                options.add("all");
+            }
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                GamePlayer gp = game.get(p);
+                if (args[0].equalsIgnoreCase("stuff") || (gp != null && !gp.isAlive())) {
+                    options.add(p.getName());
+                }
+            }
         } else {
             return Collections.emptyList();
         }
         List<String> out = new ArrayList<String>();
         String cur = args[args.length - 1].toLowerCase();
         for (String o : options) {
-            if (o.startsWith(cur)) {
+            if (o.toLowerCase().startsWith(cur)) {
                 out.add(o);
             }
         }

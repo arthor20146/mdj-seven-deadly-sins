@@ -4,6 +4,7 @@ import fr.sds.uhc.roles.Role;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.UUID;
 
@@ -18,6 +19,10 @@ public class GamePlayer {
     private long nextPowerAt;
     private long silencedUntil;
     private Location deathLocation;
+    private ItemStack[] deathContents;
+    private ItemStack[] deathArmor;
+    private double deathMaxHealth = 20;
+    private int deathLevel;
 
     public GamePlayer(Player player) {
         this.uuid = player.getUniqueId();
@@ -90,5 +95,37 @@ public class GamePlayer {
 
     public void setDeathLocation(Location deathLocation) {
         this.deathLocation = deathLocation;
+    }
+
+    /** Copie l'inventaire, l'armure, la vie max et le niveau au moment de la mort (pour /sds revive). */
+    public void snapshot(Player p) {
+        deathContents = copy(p.getInventory().getContents());
+        deathArmor = copy(p.getInventory().getArmorContents());
+        deathMaxHealth = p.getMaxHealth();
+        deathLevel = p.getLevel();
+    }
+
+    private static ItemStack[] copy(ItemStack[] src) {
+        ItemStack[] out = new ItemStack[src.length];
+        for (int i = 0; i < src.length; i++) {
+            out[i] = src[i] == null ? null : src[i].clone();
+        }
+        return out;
+    }
+
+    public ItemStack[] getDeathContents() {
+        return deathContents;
+    }
+
+    public ItemStack[] getDeathArmor() {
+        return deathArmor;
+    }
+
+    public double getDeathMaxHealth() {
+        return deathMaxHealth;
+    }
+
+    public int getDeathLevel() {
+        return deathLevel;
     }
 }

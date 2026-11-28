@@ -3,6 +3,11 @@ package fr.sds.uhc;
 import fr.sds.uhc.roles.Role;
 import fr.sds.uhc.roles.RoleRegistry;
 import org.bukkit.Bukkit;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Entity;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,6 +23,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -536,6 +542,113 @@ public class GameManager {
         for (Player p : Bukkit.getOnlinePlayers()) {
             Util.sound(p, Sound.LEVEL_UP);
         }
+    }
+
+    // ------------------------------------------------------------------ revive
+
+    /** Ressuscite un joueur mort : stuff, vie max et niveau rendus, retour à l'endroit de sa mort. */
+    public boolean revive(CommandSender sender, Player p) {
+        if (state != State.PLAYING) {
+            sender.sendMessage("§cAucune partie en cours.");
+            return false;
+        }
+        final GamePlayer gp = get(p);
+        if (gp == null) {
+            sender.sendMessage("§c" + p.getName() + " ne participe pas à la partie.");
+            return false;
+        }
+        if (gp.isAlive()) {
+            sender.sendMessage("§c" + p.getName() + " est déjà en vie.");
+            return false;
+        }
+        Location loc = gp.getDeathLocation();
+        if (loc == null || loc.getWorld() == null) {
+            loc = world != null ? world.getSpawnLocation() : p.getLocation();
+        }
+        // on retire ce qui traîne au sol à l'endroit de la mort pour ne pas dupliquer le stuff
+        int removed = 0;
+        if (gp.getDeathContents() != null) {
+            for (Entity en : loc.getWorld().getNearbyEntities(loc, 8, 8, 8)) {
+                if (en instanceof Item) {
+                    en.remove();
+                    removed++;
+                }
+            }
+        }
+        loc = loc.getWorld().getHighestBlockAt(loc).getLocation().add(0.5, 1, 0.5);
+
+        gp.setAlive(true);
+        p.teleport(loc);
+        p.setGameMode(GameMode.SURVIVAL);
+        p.getInventory().clear();
+        p.getInventory().setArmorContents(null);
+        if (gp.getDeathContents() != null) {
+            p.getInventory().setContents(gp.getDeathContents());
+            p.getInventory().setArmorContents(gp.getDeathArmor());
+        } else if (rolesGiven && gp.getRole() != null && gp.isRevealed()) {
+            p.getInventory().addItem(Util.powerItem(gp.getRole()));
+        }
+        p.setMaxHealth(Math.max(2, gp.getDeathMaxHealth()));
+        p.setHealth(p.getMaxHealth());
+        p.setFoodLevel(20);
+        p.setSaturation(10);
+        p.setFireTicks(0);
+        p.setLevel(gp.getDeathLevel());
+        for (PotionEffect pe : p.getActivePotionEffects()) {
+            p.removePotionEffect(pe.getType());
+        }
+        p.addPotionEffect(new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 20 * 10, 4), true);
+        broadcast("§a✚ §f" + gp.getName() + " §7a été ressuscité par un administrateur.");
+        sender.sendMessage("§a" + gp.getName() + " est de retour en jeu" + (removed > 0 ? " §7(" + removed + " objets au sol retirés pour éviter les doublons)" : "") + ".");
+        return true;
+    }
+
+    // ------------------------------------------------------------------ stuff max
+
+    /** Donne le stuff maximum autorisé par les limites du mode (armure inversée fer / diamant). */
+    public void giveMaxStuff(Player p) {
+        PlayerInventory inv = p.getInventory();
+        inv.setHelmet(ench(Material.IRON_HELMET, Enchantment.PROTECTION_ENVIRONMENTAL));
+        inv.setChestplate(ench(Material.DIAMOND_CHESTPLATE, Enchantment.PROTECTION_ENVIRONMENTAL));
+        inv.setLeggings(ench(Material.IRON_LEGGINGS, Enchantment.PROTECTION_ENVIRONMENTAL));
+        inv.setBoots(ench(Material.DIAMOND_BOOTS, Enchantment.PROTECTION_ENVIRONMENTAL));
+
+        ItemStack sword = ench(Material.DIAMOND_SWORD, Enchantment.DAMAGE_ALL);
+        ItemStack bow = ench(Material.BOW, Enchantment.ARROW_DAMAGE);
+        int punch = limits.maxLevel(Material.BOW, Enchantment.ARROW_KNOCKBACK);
+        if (punch > 0) {
+            bow.addUnsafeEnchantment(Enchantment.ARROW_KNOCKBACK, punch);
+        }
+        ItemStack pick = new ItemStack(Material.DIAMOND_PICKAXE);
+        pick.addUnsafeEnchantment(Enchantment.DIG_SPEED, 2);
+        ItemStack axe = new ItemStack(Material.IRON_AXE);
+        axe.addUnsafeEnchantment(Enchantment.DIG_SPEED, 2);
+
+        List<ItemStack> items = new ArrayList<ItemStack>(Arrays.asList(
+                sword, bow,
+                new ItemStack(Material.GOLDEN_APPLE, 12),
+                new ItemStack(Material.WATER_BUCKET),
+                new ItemStack(Material.LAVA_BUCKET),
+                new ItemStack(Material.COBBLESTONE, 64),
+                new ItemStack(Material.WOOD, 64),
+                new ItemStack(Material.COOKED_BEEF, 64),
+                pick, axe,
+                new ItemStack(Material.ARROW, 64)));
+        for (ItemStack overflow : inv.addItem(items.toArray(new ItemStack[0])).values()) {
+            p.getWorld().dropItem(p.getLocation(), overflow);
+        }
+        p.updateInventory();
+        p.sendMessage("§a✦ Tu as reçu le stuff maximum autorisé.");
+    }
+
+    /** Objet enchanté au niveau maximum autorisé par les limites (rien si l'enchantement est interdit). */
+    private ItemStack ench(Material type, Enchantment e) {
+        ItemStack it = new ItemStack(type);
+        int lvl = limits.maxLevel(type, e);
+        if (lvl > 0) {
+            it.addUnsafeEnchantment(e, lvl);
+        }
+        return it;
     }
 
     // ------------------------------------------------------------------ accès

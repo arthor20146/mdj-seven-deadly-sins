@@ -131,18 +131,25 @@ Dans IntelliJ : « Open » sur le dossier, il reconnaît le `pom.xml`, puis Mave
 | `/sds compo reset` | Revient à la composition du config.yml | `sds.compo` |
 | `/sds map create [graine]` | Crée une nouvelle map (sans océan au centre) | `sds.map` |
 | `/sds map pregen [rayon]` | Pré-génère la map autour de 0,0 | `sds.map` |
-| `/sds map roof [rayon]` | Refait la forêt noire du centre (300 blocs par défaut) | `sds.map` |
+| `/sds map roof [rayon]` | Ajoute la forêt noire sur une ancienne map (les nouvelles l'ont déjà) | `sds.map` |
 | `/sds map stop` / `tp` / `info` | Arrête la pré-génération, téléporte sur la map, affiche l'état | `sds.map` |
+| `/sds revive <joueur>` | Ressuscite un joueur mort, avec son stuff, à l'endroit de sa mort | `sds.revive` |
+| `/sds stuff [joueur\|all]` | Donne le stuff maximum autorisé (à soi, à un joueur ou à tous) | `sds.stuff` |
 | `/sds reload` | Recharge le config et la composition | `sds.reload` |
 
 `sds.admin` donne toutes les permissions d'admin. Par défaut, elles sont réservées aux op. Pour donner l'admin à un joueur sans le mettre op, avec LuckPerms : `/lp user <pseudo> permission set sds.admin true`.
 
 ### Préparer une partie
 
-1. `/sds map create` : crée une map neuve. Si le centre tombe dans l'océan, une autre graine est essayée (3 essais au maximum). Ensuite, une **forêt noire** (roofed forest) est générée automatiquement sur 300 blocs autour de 0,0 : biome Roofed Forest, sol en herbe, chênes noirs serrés et quelques champignons géants.
-2. `/sds map pregen` : fait d'abord la forêt noire si elle manque, puis pré-génère toute la zone de la bordure (environ 4 minutes pour 2000 × 2000). La progression s'affiche tous les 10 %. Baisse `map.pregen-chunks-per-tick` si le serveur rame.
+1. `/sds map create` : crée une map neuve. Si le centre tombe dans l'océan, une autre graine est essayée (3 essais au maximum). La **forêt noire** (roofed forest) des 300 blocs autour de 0,0 est générée **directement avec les chunks** : biome Roofed Forest, sol en herbe, chênes noirs serrés et quelques champignons géants. Pas de deuxième passe à attendre.
+2. `/sds map pregen` : pré-génère (forêt noire comprise) toute la zone de la bordure (environ 4 minutes pour 2000 × 2000). La progression s'affiche tous les 10 %. Baisse `map.pregen-chunks-per-tick` si le serveur rame.
 3. `/sds compo edit` : dans le coffre, clic gauche pour ajouter un rôle, clic droit pour le retirer. Le Chevalier Sacré et le Démon Écarlate peuvent être mis plusieurs fois. Le bouton diamant prend automatiquement autant de rôles que de joueurs connectés. Le choix est enregistré dans `composition.yml` et passe avant la liste du config.
 4. `/sds start`.
+
+### Revive et stuff max
+
+- `/sds revive <joueur>` : le joueur revient en survie à l'endroit de sa mort avec l'inventaire, l'armure, la vie max et le niveau qu'il avait en mourant (son rôle et son pouvoir aussi). Les objets restés au sol à moins de 8 blocs sont supprimés pour éviter les doublons. Il a 10 s de Résistance V au retour. Les kills et les effets de sa mort (par exemple Elizabeth morte pour Meliodas) ne sont pas annulés.
+- `/sds stuff [joueur|all]` : donne le stuff max autorisé par les limites : casque et jambières en fer Prot III, plastron et bottes en diamant Prot II, épée en diamant Sharpness III, arc Power III Punch I, 64 flèches, 12 pommes d'or, seau d'eau, seau de lave, 64 cobble, 64 planches, 64 steaks, pioche en diamant et hache en fer Efficacité II. Sans argument, c'est pour toi ; `all` le donne à tous les joueurs en vie. Les niveaux suivent la section `limits` du config.
 
 ## Configuration
 

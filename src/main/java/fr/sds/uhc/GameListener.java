@@ -180,6 +180,7 @@ public class GameListener implements Listener {
             return;
         }
         e.setDeathMessage(null);
+        gp.snapshot(p);
         Iterator<ItemStack> it = e.getDrops().iterator();
         while (it.hasNext()) {
             ItemStack drop = it.next();

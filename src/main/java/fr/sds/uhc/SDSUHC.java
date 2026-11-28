@@ -14,6 +14,8 @@ public final class SDSUHC extends JavaPlugin {
         instance = this;
         saveDefaultConfig();
         maps = new MapManager(this);
+        // avant loadExisting() : la forêt noire du centre doit être branchée au monde dès son chargement
+        getServer().getPluginManager().registerEvents(maps, this);
         maps.loadExisting();
         compo = new CompoMenu(this);
         game = new GameManager(this);
