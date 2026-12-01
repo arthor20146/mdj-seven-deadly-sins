@@ -561,13 +561,18 @@ public class GameManager {
             broadcast("§8§m------------------------------");
             broadcast("§6§l» Il ne reste que des " + Camp.PECHES.display() + " §6§let des " + Camp.CHEVALIERS.display() + "§6§l.");
             broadcast("§7Vous pouvez gagner ensemble : chacun tape §e/sds alliance§7.");
-            broadcast("§7Si la majorité des survivants accepte (" + (alive.size() / 2 + 1) + "/" + alive.size() + "), victoire commune. Sinon, le combat continue jusqu'au dernier camp.");
+            broadcast("§7Si plus des 3/4 des survivants acceptent (" + (allianceNeeded(alive.size())) + "/" + alive.size() + "), victoire commune. Sinon, le combat continue jusqu'au dernier camp.");
             broadcast("§8§m------------------------------");
         }
-        // victoire commune dès que plus de la moitié des survivants accepte
-        if (allianceYes.size() * 2 > alive.size()) {
+        // victoire commune dès que plus des 3/4 des survivants acceptent
+        if (allianceYes.size() * 4 > alive.size() * 3) {
             end(Camp.PECHES.display() + " §6§l& " + Camp.CHEVALIERS.display(), alive);
         }
+    }
+
+    /** Nombre d'accords nécessaires : strictement plus des 3/4 des survivants. */
+    private static int allianceNeeded(int alive) {
+        return alive * 3 / 4 + 1;
     }
 
     /** /sds alliance : accepter ou retirer son accord pour la victoire commune. */
@@ -592,10 +597,10 @@ public class GameManager {
         }
         List<GamePlayer> alive = getAlivePlayers();
         if (allianceYes.remove(gp.getUuid())) {
-            broadcast("§c✖ §f" + gp.getName() + " §7retire son accord pour l'alliance §8(" + allianceYes.size() + " sur " + alive.size() + ", il en faut " + (alive.size() / 2 + 1) + ")§7.");
+            broadcast("§c✖ §f" + gp.getName() + " §7retire son accord pour l'alliance §8(" + allianceYes.size() + " sur " + alive.size() + ", il en faut " + (allianceNeeded(alive.size())) + ")§7.");
         } else {
             allianceYes.add(gp.getUuid());
-            broadcast("§a✔ §f" + gp.getName() + " §7accepte l'alliance §8(" + allianceYes.size() + " sur " + alive.size() + ", il en faut " + (alive.size() / 2 + 1) + ")§7.");
+            broadcast("§a✔ §f" + gp.getName() + " §7accepte l'alliance §8(" + allianceYes.size() + " sur " + alive.size() + ", il en faut " + (allianceNeeded(alive.size())) + ")§7.");
         }
         checkWin();
     }
