@@ -24,12 +24,52 @@ public final class SolitairesRoles {
             super("arthur", "Arthur Pendragon", Camp.SOLO, "Chaos", 600,
                     "Roi de Camelot, porteur du Chaos.",
                     "Chaos : un effet au hasard (Force I 60 s, Résistance I 60 s, Régénération II 10 s, Vitesse II 60 s ou téléportation à 50 blocs).",
-                    "Passif : 2 cœurs d'absorption à chaque épisode.");
+                    "Passif : 2 cœurs d'absorption à chaque épisode.",
+                    "Vous connaissez Merlin. Si elle reste 10 min au total à moins de 5 blocs de vous, elle rejoint votre quête : vous gagnez ensemble.");
+        }
+
+        /** Temps passé près de Merlin (secondes), et seuil pour qu'elle rejoigne la quête. */
+        public static final int QUEST_SECONDS = 600;
+        public static final double QUEST_RADIUS = 5;
+        private int questSeconds;
+
+        @Override
+        public void onAssign(Player self) {
+            tellKnown(self, "Merlin", PechesRoles.Merlin.class);
         }
 
         @Override
         public void onEpisode(Player self, int episode) {
             self.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 24000, 0), true);
+        }
+
+        /** Quête d'Arthur : chaque seconde passée à moins de 5 blocs de Merlin compte. */
+        @Override
+        public void onSecond(Player self) {
+            if (questSeconds >= QUEST_SECONDS || !game().isPvp()) {
+                return;
+            }
+            GamePlayer merlin = game().findAlive(PechesRoles.Merlin.class);
+            Player m = merlin == null ? null : merlin.getPlayer();
+            if (m == null || !m.getWorld().equals(self.getWorld())
+                    || m.getLocation().distanceSquared(self.getLocation()) > QUEST_RADIUS * QUEST_RADIUS) {
+                return;
+            }
+            questSeconds++;
+            if (questSeconds == QUEST_SECONDS / 2) {
+                msg(self, "§bQuête : Merlin est à mi-chemin de vous rejoindre (5 min sur 10).");
+                msg(m, "§bQuelqu'un vous attire vers sa quête... (5 min sur 10)");
+            }
+            if (questSeconds >= QUEST_SECONDS) {
+                setCamp(Camp.QUETE_ARTHUR);
+                merlin.getRole().setCamp(Camp.QUETE_ARTHUR);
+                msg(self, "§b§lMerlin rejoint votre quête ! §7Vous gagnez désormais ensemble.");
+                msg(m, "§b§lVous rejoignez la quête d'Arthur : §e" + self.getName()
+                        + "§b§l. §7Vous quittez les Péchés et gagnez désormais avec lui.");
+                Util.sound(self, Sound.LEVEL_UP);
+                Util.sound(m, Sound.LEVEL_UP);
+                game().checkWin();
+            }
         }
 
         @Override

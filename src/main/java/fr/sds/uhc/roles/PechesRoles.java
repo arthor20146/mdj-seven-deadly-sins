@@ -439,7 +439,8 @@ public final class PechesRoles {
             super("merlin", "Merlin", Camp.PECHES, "Perfect Cube", 720,
                     "Péché de la Gourmandise, la plus grande magicienne.",
                     "Perfect Cube : Résistance V + Lenteur V pendant 8 s (quasi invulnérable, immobile).",
-                    "Infinity : les effets de vos pommes dorées (Régénération et Absorption) durent deux fois plus longtemps.");
+                    "Infinity : les effets de vos pommes dorées (Régénération et Absorption) durent deux fois plus longtemps.",
+                    "Arthur vous connaît. Si vous restez 10 min au total à moins de 5 blocs de lui, vous rejoignez sa quête et gagnez avec lui.");
         }
 
         @Override
@@ -483,7 +484,13 @@ public final class PechesRoles {
             super("escanor", "Escanor", Camp.PECHES, "The One", 1200,
                     "Péché de l'Orgueil, le lion.",
                     "Sunshine : le jour Force I + Résistance I, la nuit Faiblesse I.",
-                    "The One : Force II + Résistance II pendant 60 s. Utilisable uniquement le jour.");
+                    "The One : Force II + Résistance II pendant 60 s. Utilisable uniquement le jour.",
+                    "Vous connaissez Merlin.");
+        }
+
+        @Override
+        public void onAssign(Player self) {
+            tellKnown(self, "Merlin", Merlin.class);
         }
 
         @Override

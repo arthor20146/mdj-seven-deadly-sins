@@ -438,6 +438,8 @@ public class GameManager {
             goal = "gagner seul.";
         } else if (r.getCamp() == Camp.MELIODAS_DEMON) {
             goal = "gagner avec Meliodas Démon.";
+        } else if (r.getCamp() == Camp.QUETE_ARTHUR) {
+            goal = "gagner avec Arthur et Merlin.";
         } else {
             goal = "faire gagner les " + r.getCamp().getName() + ".";
         }

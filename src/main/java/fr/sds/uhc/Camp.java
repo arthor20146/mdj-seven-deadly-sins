@@ -5,7 +5,8 @@ public enum Camp {
     COMMANDEMENTS("Dix Commandements", "§5"),
     CHEVALIERS("Chevaliers Sacrés", "§9"),
     SOLO("Solitaire", "§e"),
-    MELIODAS_DEMON("Meliodas Démon", "§4");
+    MELIODAS_DEMON("Meliodas Démon", "§4"),
+    QUETE_ARTHUR("Quête d'Arthur", "§b");
 
     private final String name;
     private final String color;
