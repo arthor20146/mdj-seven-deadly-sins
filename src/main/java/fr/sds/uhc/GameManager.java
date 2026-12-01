@@ -375,6 +375,9 @@ public class GameManager {
         }
         SacredTreasures.give(p, r);
         r.onAssign(p);
+        if (r.isSin()) {
+            tellSins(gp, p, r);
+        }
         if (r.knowsCommandments()) {
             List<String> names = new ArrayList<String>();
             for (GamePlayer o : players.values()) {
@@ -387,12 +390,42 @@ public class GameManager {
         Util.sound(p, Sound.LEVEL_UP);
     }
 
+    /**
+     * Meliodas connaît les pseudos des autres Péchés (sans leurs rôles) ;
+     * les autres Péchés savent qui est Meliodas.
+     */
+    private void tellSins(GamePlayer gp, Player p, Role r) {
+        if (r instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
+            List<String> names = new ArrayList<String>();
+            for (GamePlayer o : players.values()) {
+                if (o != gp && o.getRole() != null && o.getRole().isSin()) {
+                    names.add(o.getName());
+                }
+            }
+            java.util.Collections.shuffle(names);
+            p.sendMessage("§cLes Péchés Capitaux §7(sans leurs rôles) : §f" + (names.isEmpty() ? "aucun" : join(names)));
+            return;
+        }
+        String meliodas = null;
+        for (GamePlayer o : players.values()) {
+            if (o.getRole() instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
+                meliodas = o.getName();
+            }
+        }
+        p.sendMessage("§cMeliodas §7: " + (meliodas == null ? "§7absent de la partie" : "§e" + meliodas));
+    }
+
     public void sendRoleInfo(Player p, Role r) {
         p.sendMessage("§8§m------------------------------");
         p.sendMessage("§7Vous êtes " + r.getCamp().getColor() + "§l" + r.getName());
         p.sendMessage("§7Camp : " + r.getCamp().display());
         for (String line : r.getDescription()) {
             p.sendMessage("§f» " + line);
+        }
+        if (r instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
+            p.sendMessage("§f» Vous connaissez les pseudos des autres Péchés Capitaux, sans leurs rôles.");
+        } else if (r.isSin()) {
+            p.sendMessage("§f» Vous connaissez Meliodas.");
         }
         if (r.hasPower()) {
             p.sendMessage("§7Pouvoir : §6" + r.getPowerName() + " §7(recharge " + Util.format(r.getCooldownSeconds()) + ")");

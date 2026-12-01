@@ -56,6 +56,8 @@ Une partie dure environ 1 h 30 à 2 h, découpée en épisodes de 20 minutes. To
 
 - Les Dix Commandements connaissent les pseudos des autres Commandements.
 - Gilthunder, Howzer et Griamore (amis d'enfance) se connaissent entre eux.
+- Meliodas connaît les pseudos des autres Péchés Capitaux (Diane, Ban, King, Gowther, Merlin, Escanor), **sans leurs rôles** ; eux savent tous qui est Meliodas.
+- King et Diane se connaissent.
 - Elizabeth et Hawk connaissent Meliodas ; Elaine connaît Ban et King.
 - Les autres Péchés ne se connaissent pas : ils doivent se retrouver.
 

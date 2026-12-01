@@ -147,7 +147,8 @@ public final class PechesRoles {
                     "Mur : un mur de pierre de 5 x 4 se dresse devant vous pendant 20 s.",
                     "Pilier : un pilier jaillit sous le joueur visé (15 blocs), le projette en l'air et lui inflige 1,5 cœur.",
                     "Projectile : vous lancez un bloc de terre qui explose à l'impact (3 cœurs aux joueurs à 3 blocs).",
-                    "Passif : Résistance I permanente.");
+                    "Passif : Résistance I permanente.",
+                    "Vous connaissez King.");
         }
 
         @Override
@@ -158,6 +159,7 @@ public final class PechesRoles {
         @Override
         public void onAssign(Player self) {
             msg(self, "§7Mode de Création : §e" + MODES[mode]);
+            tellKnown(self, "King", King.class);
         }
 
         @Override
@@ -347,7 +349,13 @@ public final class PechesRoles {
             super("king", "King", Camp.PECHES, "Chastiefol", 360,
                     "Péché de la Paresse, roi des Fées.",
                     "Chastiefol : vous volez librement pendant 8 secondes.",
-                    "Passif : aucun dégât de chute.");
+                    "Passif : aucun dégât de chute.",
+                    "Vous connaissez Diane.");
+        }
+
+        @Override
+        public void onAssign(Player self) {
+            tellKnown(self, "Diane", Diane.class);
         }
 
         @Override
