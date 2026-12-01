@@ -54,6 +54,17 @@ for role, (item, tex) in POWER.items():
     rule("pouvoir_" + role, item, tex, POWER_PREFIX + names[role])
 for name, item, tex in TREASURES:
     rule("tresor_" + name.lower(), item, tex, T_PREFIX + "§l" + name)
+# restes de Hawk : nom exact lu dans PechesRoles.java
+RESTE_ITEMS = {"GRILLED_PORK": "cooked_porkchop", "BAKED_POTATO": "baked_potato", "COOKIE": "cookie",
+               "COOKED_FISH": "cooked_fish", "MELON": "melon", "BREAD": "bread", "COOKED_CHICKEN": "cooked_chicken"}
+RESTE_TEX = {"ROTI": "sds_reste_roti", "PATATE": "sds_reste_patate", "BISCUIT": "sds_reste_biscuit",
+             "POISSON": "sds_reste_poisson", "MELON": "sds_reste_melon", "PAIN": "sds_reste_pain", "AILE": "sds_reste_aile_demon"}
+peches = open(os.path.join(src, "roles", "PechesRoles.java"), encoding="utf-8").read()
+R_PREFIX = re.search(r'class Hawk.*?PREFIX = "([^"]*)"', peches, re.S).group(1)
+restes = re.findall(r'\b([A-Z]+)\(Material\.([A-Z_]+), "([^"]+)"', peches[peches.index("enum Reste"):])
+assert sorted(k for k, _, _ in restes) == sorted(RESTE_TEX), restes
+for key, mat, food in restes:
+    rule("reste_" + key.lower(), RESTE_ITEMS[mat], RESTE_TEX[key], R_PREFIX + food)
 shutil.copy(os.path.join(icons, "pack.png"), root)
 with open(os.path.join(root, "pack.mcmeta"), "w", encoding="utf-8") as f:
     json.dump({"pack": {"pack_format": 1, "description": "§6Seven Deadly Sins UHC §7- textures CIT (OptiFine)"}}, f, indent=4)

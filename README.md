@@ -6,6 +6,8 @@
 
 ![Trésors Sacrés](images/apercu-armes.png)
 
+![Restes de Hawk](images/apercu-restes.png)
+
 UHC à rôles pour Minecraft 1.8.9 : 35 personnages répartis en 3 camps (Péchés Capitaux, Dix Commandements, Chevaliers Sacrés) et 6 solitaires, plus des Chevaliers Sacrés « simples villageois » et des Démons Écarlates répétables, pour 20 à 40 joueurs.
 
 Les règles complètes du mode (rôles, pouvoirs, timings, Trésors Sacrés) sont dans [REGLES.md](REGLES.md).
@@ -19,7 +21,7 @@ Les règles complètes du mode (rôles, pouvoirs, timings, Trésors Sacrés) son
 
 ## Resource pack (icônes des pouvoirs)
 
-Le pack **ajoute** une icône à chaque objet de pouvoir et une texture à chaque Trésor Sacré, **sans toucher aux textures normales**. Il utilise la fonction CIT d'OptiFine (Custom Item Textures) : chaque objet est reconnu à son nom exact (« Pouvoir : Full Counter », « Lostvayne »…). Un vrai disque, une vraie épée en or ou une vraie houe gardent leur apparence vanilla, et le pack se combine avec n'importe quel pack PvP.
+Le pack **ajoute** une icône à chaque objet de pouvoir, une texture à chaque Trésor Sacré et à chacun des 7 restes de Hawk, **sans toucher aux textures normales**. Il utilise la fonction CIT d'OptiFine (Custom Item Textures) : chaque objet est reconnu à son nom exact (« Pouvoir : Full Counter », « Lostvayne »…). Un vrai disque, une vraie épée en or ou une vraie houe gardent leur apparence vanilla, et le pack se combine avec n'importe quel pack PvP.
 
 - **Il faut OptiFine**, ou un client qui lit les textures CIT d'OptiFine. Sans ça, les objets de pouvoir et les Trésors gardent simplement leur apparence vanilla : le jeu marche pareil.
 - Lunar et Badlion : à tester. Leur prise en charge des CIT n'est pas garantie.
