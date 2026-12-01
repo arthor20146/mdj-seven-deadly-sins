@@ -31,6 +31,9 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -346,6 +349,27 @@ public class GameListener implements Listener {
         Role r = roleOf(p);
         if (r != null) {
             r.onShoot(e, p);
+        }
+    }
+
+    // ------------------------------------------------------------------ nether désactivé
+
+    private boolean netherOff() {
+        return !game.getPlugin().getConfig().getBoolean("nether", false);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPortal(PlayerPortalEvent e) {
+        if (netherOff() && e.getCause() == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL) {
+            e.setCancelled(true);
+            e.getPlayer().sendMessage("§cLe Nether est désactivé.");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPortalCreate(PortalCreateEvent e) {
+        if (netherOff() && e.getReason() == PortalCreateEvent.CreateReason.FIRE) {
+            e.setCancelled(true);
         }
     }
 

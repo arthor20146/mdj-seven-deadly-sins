@@ -115,6 +115,7 @@ public class SettingsMenu implements Listener {
         header(36, Material.SAPLING, "§2§lMap", "§7Pris en compte au prochain /sds map create.");
         put(37, new Setting("map.roofed-forest.enabled", "Forêt noire au centre", Material.SAPLING, 5, true, "Roofed forest autour de 0,0."));
         put(38, new Setting("map.roofed-forest.radius", "Rayon de la forêt noire", Material.LOG_2, 1, 300, 50, 1000, 50, 100, " blocs", "Autour de 0,0."));
+        put(40, new Setting("nether", "Nether", Material.NETHERRACK, 0, false, "Désactivé : les portails ne s'allument pas et ne téléportent pas."));
         put(39, new Setting("map.avoid-ocean-center", "Pas d'océan au centre", Material.WATER_BUCKET, 0, true, "Relance la graine si le centre est dans l'océan."));
     }
 

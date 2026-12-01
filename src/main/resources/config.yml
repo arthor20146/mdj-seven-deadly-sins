@@ -43,6 +43,9 @@ unbreakable-weapons: true
 # si plus des 3/4 des survivants tapent /sds alliance (sinon le combat continue).
 alliance-peches-chevaliers: true
 
+# Nether : false = portails bloqués (pas d'allumage, pas de téléportation)
+nether: false
+
 # Scénarios (se changent aussi en jeu avec /sds scenarios)
 scenarios:
   cut-clean: false     # fer et or déjà en lingots, viande des animaux déjà cuite

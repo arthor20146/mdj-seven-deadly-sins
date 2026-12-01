@@ -16,7 +16,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.potion.Potion;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -395,7 +394,7 @@ public final class PechesRoles {
             super("gowther", "Gowther", Camp.PECHES, "Invasion", 600,
                     "Péché de la Luxure, la poupée.",
                     "Invasion : apprend le rôle du joueur visé (15 blocs) et lui donne Nausée + Cécité 6 s.",
-                    "Passif : à la révélation, vous connaissez le pseudo d'un autre Péché.");
+                    "Passif : à la révélation, vous connaissez le pseudo d'un autre Péché (jamais Meliodas).");
         }
 
         @Override
@@ -407,7 +406,8 @@ public final class PechesRoles {
         public void onAssign(Player self) {
             List<GamePlayer> sins = new ArrayList<GamePlayer>();
             for (GamePlayer gp : game().getAlivePlayers()) {
-                if (gp != owner && gp.getRole() != null && gp.getRole().isSin()) {
+                // Meliodas exclu : son identité doit rester secrète pour les Péchés
+                if (gp != owner && gp.getRole() != null && gp.getRole().isSin() && !(gp.getRole() instanceof Meliodas)) {
                     sins.add(gp);
                 }
             }
@@ -439,7 +439,7 @@ public final class PechesRoles {
             super("merlin", "Merlin", Camp.PECHES, "Perfect Cube", 720,
                     "Péché de la Gourmandise, la plus grande magicienne.",
                     "Perfect Cube : Résistance V + Lenteur V pendant 8 s (quasi invulnérable, immobile).",
-                    "Infinity : les potions que vous buvez durent deux fois plus longtemps.");
+                    "Infinity : les effets de vos pommes dorées (Régénération et Absorption) durent deux fois plus longtemps.");
         }
 
         @Override
@@ -455,32 +455,23 @@ public final class PechesRoles {
             return true;
         }
 
+        /** Infinity : les effets de la pomme dorée (Régénération, Absorption) durent deux fois plus longtemps. */
         @Override
         public void onConsume(PlayerItemConsumeEvent e, final Player self) {
             ItemStack item = e.getItem();
-            if (item == null || item.getType() != Material.POTION) {
-                return;
-            }
-            final List<PotionEffectType> types = new ArrayList<PotionEffectType>();
-            try {
-                for (PotionEffect pe : Potion.fromItemStack(item).getEffects()) {
-                    types.add(pe.getType());
-                }
-            } catch (Exception ex) {
-                return;
-            }
-            if (types.isEmpty()) {
+            if (item == null || item.getType() != Material.GOLDEN_APPLE) {
                 return;
             }
             new BukkitRunnable() {
                 @Override
                 public void run() {
                     for (PotionEffect active : self.getActivePotionEffects()) {
-                        if (types.contains(active.getType())) {
-                            self.addPotionEffect(new PotionEffect(active.getType(), active.getDuration() * 2, active.getAmplifier()), true);
+                        PotionEffectType t = active.getType();
+                        if (t.equals(PotionEffectType.REGENERATION) || t.equals(PotionEffectType.ABSORPTION)) {
+                            self.addPotionEffect(new PotionEffect(t, active.getDuration() * 2, active.getAmplifier()), true);
                         }
                     }
-                    msg(self, "§dInfinity : la durée de votre potion est doublée.");
+                    msg(self, "§dInfinity : les effets de la pomme dorée durent deux fois plus longtemps.");
                 }
             }.runTaskLater(plugin(), 1L);
         }

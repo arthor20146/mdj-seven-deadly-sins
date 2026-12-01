@@ -392,7 +392,7 @@ public class GameManager {
 
     /**
      * Meliodas connaît les pseudos des autres Péchés (sans leurs rôles) ;
-     * les autres Péchés savent qui est Meliodas.
+     * les autres Péchés savent seulement que Meliodas les connaît, pas qui il est.
      */
     private void tellSins(GamePlayer gp, Player p, Role r) {
         if (r instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
@@ -406,13 +406,16 @@ public class GameManager {
             p.sendMessage("§cLes Péchés Capitaux §7(sans leurs rôles) : §f" + (names.isEmpty() ? "aucun" : join(names)));
             return;
         }
-        String meliodas = null;
+        boolean meliodasInGame = false;
         for (GamePlayer o : players.values()) {
             if (o.getRole() instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
-                meliodas = o.getName();
+                meliodasInGame = true;
             }
         }
-        p.sendMessage("§cMeliodas §7: " + (meliodas == null ? "§7absent de la partie" : "§e" + meliodas));
+        // les Péchés ne connaissent PAS l'identité de Meliodas (en cas de trahison, il serait la cible)
+        p.sendMessage(meliodasInGame
+                ? "§cMeliodas connaît votre pseudo. §7Vous, vous ne savez pas qui il est."
+                : "§7Meliodas n'est pas dans la partie.");
     }
 
     public void sendRoleInfo(Player p, Role r) {
@@ -425,7 +428,7 @@ public class GameManager {
         if (r instanceof fr.sds.uhc.roles.PechesRoles.Meliodas) {
             p.sendMessage("§f» Vous connaissez les pseudos des autres Péchés Capitaux, sans leurs rôles.");
         } else if (r.isSin()) {
-            p.sendMessage("§f» Vous connaissez Meliodas.");
+            p.sendMessage("§f» Meliodas connaît votre pseudo, mais vous ne savez pas qui il est.");
         }
         if (r.hasPower()) {
             p.sendMessage("§7Pouvoir : §6" + r.getPowerName() + " §7(recharge " + Util.format(r.getCooldownSeconds()) + ")");

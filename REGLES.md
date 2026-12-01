@@ -50,13 +50,13 @@ Une partie dure environ 1 h 30 à 2 h, découpée en épisodes de 20 minutes. To
 
 **Jour et nuit.** Le plugin contrôle le cycle : les 10 premières minutes de chaque épisode sont le jour, les 10 suivantes la nuit. C'est important pour Escanor (fort le jour, faible la nuit).
 
-**Règles UHC.** Pas de régénération naturelle : on se soigne avec les pommes dorées et les potions. Chaque joueur commence avec 10 cœurs. Un mort passe en spectateur.
+**Règles UHC.** Pas de régénération naturelle : on se soigne avec les pommes dorées. Le Nether est désactivé (pas de potions). Chaque joueur commence avec 10 cœurs. Un mort passe en spectateur.
 
 **Ce que chaque camp sait au départ.**
 
 - Les Dix Commandements connaissent les pseudos des autres Commandements.
 - Gilthunder, Howzer et Griamore (amis d'enfance) se connaissent entre eux.
-- Meliodas connaît les pseudos des autres Péchés Capitaux (Diane, Ban, King, Gowther, Merlin, Escanor), **sans leurs rôles** ; eux savent tous qui est Meliodas.
+- Meliodas connaît les pseudos des autres Péchés Capitaux (Diane, Ban, King, Gowther, Merlin, Escanor), **sans leurs rôles**. Eux savent seulement que Meliodas les connaît : **ils ne savent pas qui il est** (en cas de trahison, il serait la cible). Gowther ne tombe jamais sur Meliodas.
 - King et Diane se connaissent.
 - Elizabeth et Hawk connaissent Meliodas ; Elaine connaît Ban et King.
 - Les autres Péchés ne se connaissent pas : ils doivent se retrouver.
@@ -72,7 +72,7 @@ Les 7 Péchés et 3 alliés. Ils gagnent quand il ne reste plus que des membres 
 | **Ban** (Avarice) | *Snatch* : vole 2 cœurs au joueur visé à 10 blocs et se soigne d'autant (5 min) | *Immortalité* : une fois par partie, survit à un coup mortel et revient à 4 cœurs |
 | **King** (Paresse) | *Chastiefol* : vol libre pendant 8 s (6 min) | Aucun dégât de chute |
 | **Gowther** (Luxure) | *Invasion* : apprend le rôle du joueur visé à 15 blocs et lui donne Nausée + Cécité 6 s (10 min) | À la révélation, connaît le pseudo d'un autre Péché |
-| **Merlin** (Gourmandise) | *Perfect Cube* : Résistance V + Lenteur V pendant 8 s, quasi invulnérable mais immobile (12 min) | *Infinity* : les potions qu'elle boit durent deux fois plus longtemps |
+| **Merlin** (Gourmandise) | *Perfect Cube* : Résistance V + Lenteur V pendant 8 s, quasi invulnérable mais immobile (12 min) | *Infinity* : les effets de ses pommes dorées (Régénération et Absorption) durent deux fois plus longtemps |
 | **Escanor** (Orgueil) | *The One* : Force II + Résistance II pendant 60 s, seulement le jour (20 min) | *Sunshine* : le jour Force I + Résistance I, la nuit Faiblesse I |
 | **Elizabeth** (alliée) | *Lumière de la Déesse* : soigne de 4 cœurs le joueur visé à 8 blocs et de 2 cœurs elle-même (5 min) | Connaît Meliodas. Si elle meurt, Meliodas gagne Force I pendant 5 min |
 | **Hawk** (alliée) | *Restes de Hawk* : à chaque épisode, un reste au hasard, mangé d'un clic droit. Rôti : Vitesse II 20 s ; patate au four : Résistance I 30 s ; biscuit : Régénération II 6 s ; poisson grillé : direction et distance du joueur le plus proche (100 blocs) ; tranche de melon : Saut III et pas de dégât de chute 30 s ; pain : Absorption I 2 min et faim remplie ; aile de démon : Fire Aspect 30 s (chaque coup enflamme 4 s). Les restes se cumulent, plusieurs par épisode possibles, **2 min** entre deux | Connaît Meliodas. Reçoit 1 pomme dorée à chaque épisode |
@@ -196,7 +196,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 | Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ, alliance Péchés + Chevaliers |
 | Bordure | taille de départ, taille finale, minute du début de la réduction, durée de la réduction |
 | Stuff | limites on/off, Sharpness diamant / fer, Protection diamant / fer, Power, Punch, Fire Aspect, Flame, potions de force, pomme de Notch, armes incassables |
-| Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre |
+| Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre, Nether (désactivé par défaut) |
 
 En bas : réglages par défaut, scénarios, accès à la composition, résumé, bouton pour lancer la partie. Chaque clic est enregistré tout de suite dans `reglages.yml`, qui passe avant le config.yml (supprime-le pour revenir au config). Les réglages sont verrouillés pendant une partie. Les réglages de la map comptent au prochain `/sds map create`.
 
