@@ -1,11 +1,11 @@
 name: SevenDeadlySinsUHC
-version: 1.5.1
+version: 1.6.0
 main: fr.sds.uhc.SDSUHC
 description: UHC à rôles Seven Deadly Sins pour Minecraft 1.8.9
 commands:
   sds:
     description: Commandes du UHC Seven Deadly Sins
-    usage: /sds <role|pouvoir|demon|compo|scenarios|config|start|stop|map|revive|stuff|reload>
+    usage: /sds <role|pouvoir|demon|alliance|compo|scenarios|config|start|stop|map|revive|stuff|reload>
 permissions:
   sds.admin:
     description: Toutes les commandes d'administration

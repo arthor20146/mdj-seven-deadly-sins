@@ -131,6 +131,8 @@ public class GameManager {
         day = true;
         pvp = false;
         rolesGiven = false;
+        allianceOpen = false;
+        allianceYes.clear();
 
         world.setPVP(false);
         world.setGameRuleValue("naturalRegeneration", "false");
@@ -187,6 +189,8 @@ public class GameManager {
         players.clear();
         state = State.WAITING;
         rolesGiven = false;
+        allianceOpen = false;
+        allianceYes.clear();
         if (announce) {
             broadcast("§cLa partie a été arrêtée.");
         }
@@ -519,7 +523,80 @@ public class GameManager {
             Role r = alive.get(0).getRole();
             String title = r.getCamp() == Camp.SOLO ? r.getCamp().getColor() + r.getName() : r.getCamp().display();
             end(title, alive);
+            return;
         }
+        checkAlliance(alive, groups);
+    }
+
+    // ------------------------------------------------------------------ alliance Péchés + Chevaliers
+
+    /** Joueurs vivants qui acceptent de gagner ensemble. */
+    private final Set<UUID> allianceYes = new HashSet<UUID>();
+    private boolean allianceOpen;
+
+    private boolean allianceEnabled() {
+        return plugin.getConfig().getBoolean("alliance-peches-chevaliers", true);
+    }
+
+    /** Il ne reste que des Péchés et des Chevaliers (les deux camps présents). */
+    private boolean onlySinsAndKnights(Set<String> groups) {
+        return groups.size() == 2 && groups.contains(Camp.PECHES.name()) && groups.contains(Camp.CHEVALIERS.name());
+    }
+
+    private void checkAlliance(List<GamePlayer> alive, Set<String> groups) {
+        if (!allianceEnabled() || !onlySinsAndKnights(groups)) {
+            if (allianceOpen) {
+                allianceOpen = false;
+                allianceYes.clear();
+            }
+            return;
+        }
+        Set<UUID> aliveIds = new HashSet<UUID>();
+        for (GamePlayer gp : alive) {
+            aliveIds.add(gp.getUuid());
+        }
+        allianceYes.retainAll(aliveIds);
+        if (!allianceOpen) {
+            allianceOpen = true;
+            broadcast("§8§m------------------------------");
+            broadcast("§6§l» Il ne reste que des " + Camp.PECHES.display() + " §6§let des " + Camp.CHEVALIERS.display() + "§6§l.");
+            broadcast("§7Vous pouvez gagner ensemble : chacun tape §e/sds alliance§7.");
+            broadcast("§7Si tous les survivants acceptent, victoire commune. Sinon, le combat continue jusqu'au dernier camp.");
+            broadcast("§8§m------------------------------");
+        }
+        if (allianceYes.size() == alive.size()) {
+            end(Camp.PECHES.display() + " §6§l& " + Camp.CHEVALIERS.display(), alive);
+        }
+    }
+
+    /** /sds alliance : accepter ou retirer son accord pour la victoire commune. */
+    public void allianceVote(Player p) {
+        GamePlayer gp = get(p);
+        if (state != State.PLAYING || !rolesGiven || gp == null || !gp.isAlive() || gp.getRole() == null) {
+            p.sendMessage("§cTu ne peux pas voter pour l'alliance maintenant.");
+            return;
+        }
+        if (!allianceEnabled()) {
+            p.sendMessage("§cL'alliance Péchés + Chevaliers est désactivée pour cette partie.");
+            return;
+        }
+        Camp c = gp.getRole().getCamp();
+        if (c != Camp.PECHES && c != Camp.CHEVALIERS) {
+            p.sendMessage("§cSeuls les Péchés et les Chevaliers peuvent s'allier.");
+            return;
+        }
+        if (!allianceOpen) {
+            p.sendMessage("§cL'alliance n'est possible que quand il ne reste que des Péchés et des Chevaliers.");
+            return;
+        }
+        List<GamePlayer> alive = getAlivePlayers();
+        if (allianceYes.remove(gp.getUuid())) {
+            broadcast("§c✖ §f" + gp.getName() + " §7retire son accord pour l'alliance §8(" + allianceYes.size() + "/" + alive.size() + ")§7.");
+        } else {
+            allianceYes.add(gp.getUuid());
+            broadcast("§a✔ §f" + gp.getName() + " §7accepte l'alliance §8(" + allianceYes.size() + "/" + alive.size() + ")§7.");
+        }
+        checkWin();
     }
 
     private void end(String title, List<GamePlayer> winners) {

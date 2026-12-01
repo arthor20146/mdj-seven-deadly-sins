@@ -129,6 +129,7 @@ Dans IntelliJ : « Open » sur le dossier, il reconnaît le `pom.xml`, puis Mave
 | `/sds compo` | Composition prévue, ou rôles en jeu pendant la partie | aucune |
 | `/sds start` | Lance la partie avec les joueurs connectés | `sds.start` |
 | `/sds stop` | Arrête la partie | `sds.stop` |
+| `/sds alliance` | Accepter (ou retirer) la victoire commune Péchés + Chevaliers | aucune |
 | `/sds scenarios` | Menu des scénarios (Cut Clean, Hasty Boys) | aucune pour voir, `sds.config` pour changer |
 | `/sds config` | Menu des réglages : PvP, rôles, bordure, stuff, map | `sds.config` |
 | `/sds compo edit` | Ouvre le menu de composition | `sds.compo` |
@@ -157,7 +158,7 @@ Dans IntelliJ : « Open » sur le dossier, il reconnaît le `pom.xml`, puis Mave
 
 | Ligne | Réglages |
 | --- | --- |
-| Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ |
+| Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ, alliance Péchés + Chevaliers |
 | Bordure | taille de départ, taille finale, minute du début de la réduction, durée de la réduction |
 | Stuff | limites on/off, Sharpness diamant / fer, Protection diamant / fer, Power, Punch, Fire Aspect, Flame, potions de force, pomme de Notch, armes incassables |
 | Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre |

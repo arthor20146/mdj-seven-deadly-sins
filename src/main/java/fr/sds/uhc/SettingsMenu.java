@@ -89,6 +89,7 @@ public class SettingsMenu implements Listener {
         put(3, new Setting("episode-minutes", "Durée d'un épisode", Material.COMPASS, 0, 20, 2, 60, 1, 5, " min", "Moitié jour, moitié nuit."));
         put(4, new Setting("invincibility-seconds", "Invincibilité au départ", Material.GOLDEN_APPLE, 0, 30, 0, 300, 5, 30, " s", "Après la téléportation."));
         put(5, new Setting("min-players", "Joueurs minimum", Material.SKULL_ITEM, 3, 2, 1, 100, 1, 5, "", "Pour pouvoir lancer /sds start."));
+        put(7, new Setting("alliance-peches-chevaliers", "Alliance Péchés + Chevaliers", Material.EMERALD, 0, true, "S'il ne reste qu'eux : victoire commune si tous acceptent (/sds alliance)."));
         put(6, new Setting("starter-food", "Steaks au départ", Material.COOKED_BEEF, 0, 32, 0, 64, 8, 16, "", "Nourriture donnée à chaque joueur."));
 
         header(9, Material.IRON_FENCE, "§b§lBordure", "§7Taille totale : 2000 = de -1000 à +1000.");

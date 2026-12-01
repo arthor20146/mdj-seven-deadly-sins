@@ -150,6 +150,8 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 
 **Victoire.** La partie s'arrête quand tous les joueurs en vie appartiennent au même groupe : un camp, le duo Meliodas Démon (Meliodas + Chandler) ou un seul solitaire.
 
+**Alliance Péchés + Chevaliers (facultative).** S'il ne reste plus que des Péchés Capitaux et des Chevaliers Sacrés, ils *peuvent* gagner ensemble : chaque survivant tape `/sds alliance`. Si **tous** les survivants acceptent, victoire commune. Tant qu'un seul refuse, le combat continue et le dernier camp debout gagne seul. On peut retirer son accord en retapant la commande. Se désactive dans `/sds config` (Alliance Péchés + Chevaliers).
+
 **Commandes.**
 
 | Commande | Effet | Permission |
@@ -160,6 +162,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 | `/sds compo` | Composition prévue, ou rôles en jeu pendant la partie | aucune |
 | `/sds start` | Lance la partie avec les joueurs connectés | `sds.start` |
 | `/sds stop` | Arrête la partie | `sds.stop` |
+| `/sds alliance` | Accepter (ou retirer) la victoire commune Péchés + Chevaliers | aucune |
 | `/sds scenarios` | Menu des scénarios (Cut Clean, Hasty Boys) | aucune pour voir, `sds.config` pour changer |
 | `/sds config` | Menu des réglages : PvP, rôles, bordure, stuff, map | `sds.config` |
 | `/sds compo edit` | Ouvre le menu de composition | `sds.compo` |
@@ -188,7 +191,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 
 | Ligne | Réglages |
 | --- | --- |
-| Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ |
+| Timer | minute du PvP (et des pouvoirs), minute des rôles, durée d'un épisode, invincibilité au départ, joueurs minimum, steaks au départ, alliance Péchés + Chevaliers |
 | Bordure | taille de départ, taille finale, minute du début de la réduction, durée de la réduction |
 | Stuff | limites on/off, Sharpness diamant / fer, Protection diamant / fer, Power, Punch, Fire Aspect, Flame, potions de force, pomme de Notch, armes incassables |
 | Map | forêt noire au centre on/off, rayon de la forêt noire, pas d'océan au centre |

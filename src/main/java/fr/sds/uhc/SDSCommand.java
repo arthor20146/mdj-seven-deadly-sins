@@ -117,6 +117,9 @@ public class SDSCommand implements TabExecutor {
             case "pouvoir":
                 game.tryPower(p);
                 return true;
+            case "alliance":
+                game.allianceVote(p);
+                return true;
             case "demon":
                 if (gp != null && gp.isAlive() && gp.getRole() instanceof PechesRoles.Meliodas) {
                     ((PechesRoles.Meliodas) gp.getRole()).transform(p);
@@ -277,6 +280,7 @@ public class SDSCommand implements TabExecutor {
         s.sendMessage("§e/sds demon §7- transformation de Meliodas");
         s.sendMessage("§e/sds compo §7- composition de la partie");
         s.sendMessage("§e/sds scenarios §7- scénarios de la partie");
+        s.sendMessage("§e/sds alliance §7- accepter la victoire commune Péchés + Chevaliers");
         boolean admin = s.hasPermission("sds.admin");
         if (admin || s.hasPermission("sds.start") || s.hasPermission("sds.stop")) {
             s.sendMessage("§c/sds start §7| §c/sds stop §7- gérer la partie");
@@ -305,7 +309,7 @@ public class SDSCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options;
         if (args.length == 1) {
-            options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "compo", "scenarios"));
+            options = new ArrayList<String>(Arrays.asList("role", "pouvoir", "demon", "alliance", "compo", "scenarios"));
             if (sender.hasPermission("sds.admin")) {
                 options.addAll(Arrays.asList("start", "stop", "config", "map", "revive", "stuff", "reload"));
             }
