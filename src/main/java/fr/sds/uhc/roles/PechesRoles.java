@@ -571,7 +571,8 @@ public final class PechesRoles {
             BISCUIT(Material.COOKIE, "Biscuit", "Remontant", "Régénération II pendant 6 s (environ 3 cœurs)."),
             POISSON(Material.COOKED_FISH, "Poisson grillé", "Flair du Porc", "Indique la direction et la distance du joueur le plus proche (100 blocs)."),
             MELON(Material.MELON, "Tranche de melon", "Saut du Porc", "Saut III et aucun dégât de chute pendant 30 s."),
-            PAIN(Material.BREAD, "Pain", "Estomac sans fond", "Absorption I pendant 2 min et barre de faim remplie.");
+            PAIN(Material.BREAD, "Pain", "Estomac sans fond", "Absorption I pendant 2 min et barre de faim remplie."),
+            AILE(Material.COOKED_CHICKEN, "Aile de démon", "Aile de démon", "Fire Aspect pendant 30 s : chaque coup d'épée enflamme l'adversaire 4 s.");
 
             public final Material material;
             public final String food, power, effect;
@@ -615,6 +616,7 @@ public final class PechesRoles {
 
         private long nextReste;
         private long noFallUntil;
+        private long fireUntil;
 
         public Hawk() {
             super("hawk", "Hawk", Camp.PECHES, null, 0,
@@ -623,6 +625,7 @@ public final class PechesRoles {
                     "Les restes se cumulent et plusieurs peuvent être mangés dans le même épisode, avec " + RESTE_COOLDOWN / 60 + " min d'attente entre deux.",
                     "Rôti : Vitesse II 20 s. Patate : Résistance I 30 s. Biscuit : Régénération II 6 s.",
                     "Poisson : direction et distance du joueur le plus proche. Melon : Saut III et pas de chute 30 s. Pain : Absorption I 2 min.",
+                    "Aile de démon : Fire Aspect 30 s (chaque coup enflamme 4 s).",
                     "Vous connaissez Meliodas et recevez une pomme dorée à chaque épisode.");
         }
 
@@ -701,6 +704,10 @@ public final class PechesRoles {
                     Util.effect(self, PotionEffectType.JUMP, 2, 30 * 20);
                     noFallUntil = System.currentTimeMillis() + 30000L;
                     return true;
+                case AILE:
+                    fireUntil = System.currentTimeMillis() + 30000L;
+                    Util.sound(self, Sound.GHAST_FIREBALL);
+                    return true;
                 case PAIN:
                     Util.effect(self, PotionEffectType.ABSORPTION, 0, 120 * 20);
                     self.setFoodLevel(20);
@@ -737,6 +744,14 @@ public final class PechesRoles {
             String dir = dirs[(int) Math.round(((deg % 360) + 360) % 360 / 45.0) % 8];
             msg(self, "§dHawk sent quelqu'un : §f" + (int) Math.sqrt(bestD) + " blocs vers le " + dir + ".");
             return true;
+        }
+
+        /** Aile de démon : les coups au corps à corps enflamment comme Fire Aspect I (4 s). */
+        @Override
+        public void onAttack(EntityDamageByEntityEvent e, Player self, Player victim, boolean melee) {
+            if (melee && System.currentTimeMillis() < fireUntil && !e.isCancelled()) {
+                victim.setFireTicks(Math.max(victim.getFireTicks(), 80));
+            }
         }
 
         @Override
