@@ -8,7 +8,7 @@ icons, out, src = sys.argv[1], sys.argv[2], sys.argv[3]
 POWER = {
  "meliodas":("record_13","sds_full_counter"),"diane":("record_cat","sds_mere_gaia"),"ban":("record_blocks","sds_snatch"),
  "king":("record_chirp","sds_chastiefol"),"gowther":("record_far","sds_invasion"),"merlin":("record_mall","sds_perfect_cube"),
- "escanor":("record_mellohi","sds_the_one"),"elizabeth":("record_stal","sds_lumiere_deesse"),"hawk":("record_strad","sds_charge_porc"),
+ "escanor":("record_mellohi","sds_the_one"),"elizabeth":("record_stal","sds_lumiere_deesse"),
  "elaine":("record_ward","sds_lecture_coeur"),"zeldris":("record_11","sds_ominous_nebula"),"estarossa":("record_wait","sds_tenebres"),
  "galand":("chest_minecart","sds_critical_over"),"monspeet":("furnace_minecart","sds_silence"),"derieri":("hopper_minecart","sds_elan"),
  "drole":("tnt_minecart","sds_ground_gladius"),"gloxinia":("command_block_minecart","sds_arbre_sacre"),"grayroad":("iron_horse_armor","sds_nymphose"),

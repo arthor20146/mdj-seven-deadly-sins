@@ -38,7 +38,7 @@ Objet utilisé par chaque pouvoir (le pack ne change que celui qui porte le bon 
 | Merlin | disque mall | Perfect Cube |
 | Escanor | disque mellohi | The One |
 | Elizabeth | disque stal | Lumière de la Déesse |
-| Hawk | disque strad | Charge du Porc |
+| Hawk | restes (rôti, patate, biscuit, poisson, melon, pain) | Restes de Hawk |
 | Elaine | disque ward | Lecture du Cœur |
 | Zeldris | disque 11 | Ominous Nebula |
 | Estarossa | disque wait | Ténèbres |

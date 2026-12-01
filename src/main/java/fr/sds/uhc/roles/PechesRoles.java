@@ -558,11 +558,76 @@ public final class PechesRoles {
 
     // ================================================================== HAWK
     public static class Hawk extends Role {
+
+        /** Temps minimum entre deux restes mangés. */
+        public static final int RESTE_COOLDOWN = 120;
+        private static final String PREFIX = "§d✦ Reste : §f";
+        private static final java.util.Random RANDOM = new java.util.Random();
+
+        /** Les restes que Hawk trouve : chacun donne un pouvoir quand elle le mange. */
+        public enum Reste {
+            ROTI(Material.GRILLED_PORK, "Rôti", "Charge du Porc", "Vitesse II pendant 20 s."),
+            PATATE(Material.BAKED_POTATO, "Patate au four", "Estomac blindé", "Résistance I pendant 30 s."),
+            BISCUIT(Material.COOKIE, "Biscuit", "Remontant", "Régénération II pendant 6 s (environ 3 cœurs)."),
+            POISSON(Material.COOKED_FISH, "Poisson grillé", "Flair du Porc", "Indique la direction et la distance du joueur le plus proche (100 blocs)."),
+            MELON(Material.MELON, "Tranche de melon", "Saut du Porc", "Saut III et aucun dégât de chute pendant 30 s."),
+            PAIN(Material.BREAD, "Pain", "Estomac sans fond", "Absorption I pendant 2 min et barre de faim remplie.");
+
+            public final Material material;
+            public final String food, power, effect;
+
+            Reste(Material material, String food, String power, String effect) {
+                this.material = material;
+                this.food = food;
+                this.power = power;
+                this.effect = effect;
+            }
+
+            public ItemStack item(int amount) {
+                ItemStack it = new ItemStack(material, amount);
+                org.bukkit.inventory.meta.ItemMeta meta = it.getItemMeta();
+                meta.setDisplayName(PREFIX + food);
+                List<String> lore = new ArrayList<String>();
+                lore.add("§e" + power + " §7: " + effect);
+                lore.add("§8Clic droit pour le manger (Hawk seulement).");
+                lore.add("§8" + RESTE_COOLDOWN / 60 + " min entre deux restes.");
+                meta.setLore(lore);
+                it.setItemMeta(meta);
+                return it;
+            }
+
+            public static Reste of(ItemStack it) {
+                if (it == null || !it.hasItemMeta() || !it.getItemMeta().hasDisplayName()) {
+                    return null;
+                }
+                String name = it.getItemMeta().getDisplayName();
+                if (!name.startsWith(PREFIX)) {
+                    return null;
+                }
+                for (Reste r : values()) {
+                    if (r.material == it.getType() && name.equals(PREFIX + r.food)) {
+                        return r;
+                    }
+                }
+                return null;
+            }
+        }
+
+        private long nextReste;
+        private long noFallUntil;
+
         public Hawk() {
-            super("hawk", "Hawk", Camp.PECHES, "Charge du Porc", 240,
-                    "Capitaine des Restes, allié des Péchés.",
-                    "Charge du Porc : Vitesse II pendant 15 secondes.",
+            super("hawk", "Hawk", Camp.PECHES, null, 0,
+                    "Capitaine des Restes, alliée des Péchés.",
+                    "À chaque épisode, Hawk trouve un reste au hasard. En le mangeant (clic droit), elle obtient son pouvoir.",
+                    "Les restes se cumulent et plusieurs peuvent être mangés dans le même épisode, avec " + RESTE_COOLDOWN / 60 + " min d'attente entre deux.",
+                    "Rôti : Vitesse II 20 s. Patate : Résistance I 30 s. Biscuit : Régénération II 6 s.",
+                    "Poisson : direction et distance du joueur le plus proche. Melon : Saut III et pas de chute 30 s. Pain : Absorption I 2 min.",
                     "Vous connaissez Meliodas et recevez une pomme dorée à chaque épisode.");
+        }
+
+        public static boolean isReste(ItemStack it) {
+            return Reste.of(it) != null;
         }
 
         @Override
@@ -573,14 +638,112 @@ public final class PechesRoles {
         @Override
         public void onEpisode(Player self, int episode) {
             self.getInventory().addItem(new ItemStack(Material.GOLDEN_APPLE));
-            msg(self, "§6Hawk a trouvé des restes : +1 pomme dorée.");
+            Reste r = Reste.values()[RANDOM.nextInt(Reste.values().length)];
+            for (ItemStack left : self.getInventory().addItem(r.item(1)).values()) {
+                self.getWorld().dropItem(self.getLocation(), left);
+            }
+            msg(self, "§6Hawk a trouvé des restes : +1 pomme dorée et §d" + r.food + " §7(" + r.power + ")§f.");
+        }
+
+        /** Hawk mange un reste. @return true si le reste a été mangé. */
+        public boolean eat(Player self, ItemStack hand) {
+            Reste r = Reste.of(hand);
+            if (r == null) {
+                return false;
+            }
+            GamePlayer gp = game().get(self);
+            if (gp == null || !gp.isAlive()) {
+                return false;
+            }
+            if (!game().isPvp()) {
+                self.sendMessage("§cLes restes se mangent à partir de l'activation du PvP.");
+                return false;
+            }
+            long now = System.currentTimeMillis();
+            if (gp.getSilencedUntil() > now) {
+                self.sendMessage("§5Monspeet vous a réduit au silence. §7Encore " + Util.format((int) ((gp.getSilencedUntil() - now) / 1000L)) + ".");
+                return false;
+            }
+            if (nextReste > now) {
+                self.sendMessage("§cHawk digère encore : §f" + Util.format((int) ((nextReste - now) / 1000L)));
+                return false;
+            }
+            if (!apply(self, r)) {
+                return false;
+            }
+            nextReste = now + RESTE_COOLDOWN * 1000L;
+            if (hand.getAmount() > 1) {
+                hand.setAmount(hand.getAmount() - 1);
+            } else {
+                self.setItemInHand(null);
+            }
+            self.updateInventory();
+            Util.sound(self, Sound.EAT);
+            Util.sound(self, Sound.PIG_IDLE);
+            self.sendMessage("§d✦ Hawk mange : §f" + r.food + " §7→ §e" + r.power + "§7. Prochain reste dans " + RESTE_COOLDOWN / 60 + " min.");
+            return true;
+        }
+
+        private boolean apply(Player self, Reste r) {
+            switch (r) {
+                case ROTI:
+                    Util.effect(self, PotionEffectType.SPEED, 1, 20 * 20);
+                    return true;
+                case PATATE:
+                    Util.effect(self, PotionEffectType.DAMAGE_RESISTANCE, 0, 30 * 20);
+                    return true;
+                case BISCUIT:
+                    Util.effect(self, PotionEffectType.REGENERATION, 1, 6 * 20);
+                    return true;
+                case POISSON:
+                    return sniff(self);
+                case MELON:
+                    Util.effect(self, PotionEffectType.JUMP, 2, 30 * 20);
+                    noFallUntil = System.currentTimeMillis() + 30000L;
+                    return true;
+                case PAIN:
+                    Util.effect(self, PotionEffectType.ABSORPTION, 0, 120 * 20);
+                    self.setFoodLevel(20);
+                    self.setSaturation(Math.max(self.getSaturation(), 10f));
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /** Flair du Porc : direction et distance du joueur vivant le plus proche. */
+        private boolean sniff(Player self) {
+            Player best = null;
+            double bestD = 100 * 100;
+            for (GamePlayer o : game().getAlivePlayers()) {
+                Player p = o.getPlayer();
+                if (p == null || p.equals(self) || !p.getWorld().equals(self.getWorld())) {
+                    continue;
+                }
+                double d = p.getLocation().distanceSquared(self.getLocation());
+                if (d < bestD) {
+                    bestD = d;
+                    best = p;
+                }
+            }
+            if (best == null) {
+                self.sendMessage("§7Hawk renifle... aucune odeur à moins de 100 blocs. §8(Le reste n'est pas mangé.)");
+                return false;
+            }
+            double dx = best.getLocation().getX() - self.getLocation().getX();
+            double dz = best.getLocation().getZ() - self.getLocation().getZ();
+            double deg = Math.toDegrees(Math.atan2(dx, -dz));
+            String[] dirs = {"nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"};
+            String dir = dirs[(int) Math.round(((deg % 360) + 360) % 360 / 45.0) % 8];
+            msg(self, "§dHawk sent quelqu'un : §f" + (int) Math.sqrt(bestD) + " blocs vers le " + dir + ".");
+            return true;
         }
 
         @Override
-        public boolean usePower(Player self) {
-            Util.effect(self, PotionEffectType.SPEED, 1, 300);
-            Util.sound(self, Sound.PIG_IDLE);
-            return true;
+        public void onDamage(EntityDamageEvent e, Player self) {
+            if (e.getCause() == EntityDamageEvent.DamageCause.FALL && System.currentTimeMillis() < noFallUntil) {
+                e.setCancelled(true);
+            }
         }
     }
 

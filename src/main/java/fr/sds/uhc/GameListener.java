@@ -184,7 +184,7 @@ public class GameListener implements Listener {
         Iterator<ItemStack> it = e.getDrops().iterator();
         while (it.hasNext()) {
             ItemStack drop = it.next();
-            if (Util.isPowerItem(drop) || SacredTreasures.isTreasure(drop)) {
+            if (Util.isPowerItem(drop) || SacredTreasures.isTreasure(drop) || PechesRoles.Hawk.isReste(drop)) {
                 it.remove();
             }
         }
@@ -230,6 +230,16 @@ public class GameListener implements Listener {
             game.tryPower(e.getPlayer());
             return;
         }
+        if (PechesRoles.Hawk.isReste(e.getItem())) {
+            e.setCancelled(true);
+            GamePlayer gp = game.get(e.getPlayer());
+            if (game.isPlaying() && gp != null && gp.getRole() instanceof PechesRoles.Hawk) {
+                ((PechesRoles.Hawk) gp.getRole()).eat(e.getPlayer(), e.getItem());
+            } else {
+                e.getPlayer().sendMessage("§7Seule Hawk peut manger ses restes.");
+            }
+            return;
+        }
         if (SacredTreasures.onRightClick(e.getPlayer(), e.getItem())) {
             e.setCancelled(true);
         }
@@ -248,7 +258,7 @@ public class GameListener implements Listener {
     @EventHandler
     public void onCraft(PrepareItemCraftEvent e) {
         for (ItemStack it : e.getInventory().getMatrix()) {
-            if (Util.isPowerItem(it) || SacredTreasures.isTreasure(it)) {
+            if (Util.isPowerItem(it) || SacredTreasures.isTreasure(it) || PechesRoles.Hawk.isReste(it)) {
                 e.getInventory().setResult(null);
                 return;
             }
@@ -312,7 +322,7 @@ public class GameListener implements Listener {
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
         ItemStack dropped = e.getItemDrop().getItemStack();
-        if (Util.isPowerItem(dropped) || SacredTreasures.isTreasure(dropped)) {
+        if (Util.isPowerItem(dropped) || SacredTreasures.isTreasure(dropped) || PechesRoles.Hawk.isReste(dropped)) {
             e.setCancelled(true);
         }
     }
