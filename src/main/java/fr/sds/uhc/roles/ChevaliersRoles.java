@@ -150,29 +150,154 @@ public final class ChevaliersRoles {
 
     // ================================================================== GUILA
     public static class Guila extends Role {
-        private int explosiveArrows;
+
+        public static final String BOW_NAME = "§b✦ §lArc de Guila";
+        public static final String ARROW_KEY = "sds_guila_arrow";
+
+        /** Les flèches de l'arc de Guila : clic gauche pour changer, temps de recharge par type. */
+        public enum Fleche {
+            NORMALE("Normale", "§f", 0, "Flèche classique, sans recharge."),
+            EXPLOSION("Explosion", "§6", 90, "Explose à l'impact (sans casser de blocs)."),
+            LENTEUR("Lenteur", "§9", 45, "Lenteur II pendant 6 s."),
+            POISON("Poison", "§2", 60, "Poison I pendant 6 s."),
+            AVEUGLEMENT("Aveuglement", "§8", 60, "Cécité pendant 4 s."),
+            RECUL("Recul", "§e", 45, "Repousse très fort le joueur touché.");
+
+            public final String label, color, desc;
+            public final int cooldown;
+
+            Fleche(String label, String color, int cooldown, String desc) {
+                this.label = label;
+                this.color = color;
+                this.cooldown = cooldown;
+                this.desc = desc;
+            }
+        }
+
+        private Fleche selected = Fleche.NORMALE;
+        private final java.util.Map<Fleche, Long> readyAt = new java.util.EnumMap<Fleche, Long>(Fleche.class);
 
         public Guila() {
-            super("guila", "Guila", Camp.CHEVALIERS, "Explosion", 360,
+            super("guila", "Guila", Camp.CHEVALIERS, null, 0,
                     "Chevalier Sacré, la plus jeune de la garde.",
-                    "Explosion : vos 3 prochaines flèches explosent à l'impact (sans casser de blocs).");
+                    "Arc de Guila : à l'annonce des rôles, vous recevez un arc à flèches spéciales.",
+                    "Clic gauche avec l'arc : flèche suivante (accroupi : précédente). Tirez normalement pour l'utiliser.",
+                    "Explosion (1 min 30), Lenteur II 6 s (45 s), Poison I 6 s (1 min), Cécité 4 s (1 min), Recul (45 s).",
+                    "Une flèche spéciale en recharge part comme une flèche normale.");
+        }
+
+        public static boolean isBow(ItemStack it) {
+            return it != null && it.getType() == Material.BOW && it.hasItemMeta() && it.getItemMeta().hasDisplayName()
+                    && it.getItemMeta().getDisplayName().startsWith(BOW_NAME);
         }
 
         @Override
-        public boolean usePower(Player self) {
-            explosiveArrows = 3;
-            msg(self, "§63 flèches explosives chargées.");
-            return true;
+        public void onAssign(Player self) {
+            ItemStack bow = new ItemStack(Material.BOW);
+            int power = game().getLimits().maxLevel(Material.BOW, org.bukkit.enchantments.Enchantment.ARROW_DAMAGE);
+            if (power > 0) {
+                bow.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.ARROW_DAMAGE, power);
+            }
+            rename(bow);
+            for (ItemStack left : self.getInventory().addItem(bow).values()) {
+                self.getWorld().dropItem(self.getLocation(), left);
+            }
+            if (!self.getInventory().contains(Material.ARROW)) {
+                self.getInventory().addItem(new ItemStack(Material.ARROW, 16));
+            }
+            msg(self, "§bVous recevez l'Arc de Guila. §7Clic gauche pour choisir la flèche spéciale.");
+        }
+
+        /** Nom et description de l'arc selon la flèche choisie. */
+        private void rename(ItemStack bow) {
+            org.bukkit.inventory.meta.ItemMeta meta = bow.getItemMeta();
+            meta.setDisplayName(BOW_NAME + " §7[" + selected.color + selected.label + "§7]");
+            List<String> lore = new ArrayList<String>();
+            for (Fleche f : Fleche.values()) {
+                lore.add((f == selected ? "§a▶ " : "§8  ") + f.color + f.label + " §7: " + f.desc
+                        + (f.cooldown > 0 ? " §8(" + Util.format(f.cooldown) + ")" : ""));
+            }
+            lore.add("§8Clic gauche : flèche suivante. Accroupi : précédente.");
+            meta.setLore(lore);
+            bow.setItemMeta(meta);
+        }
+
+        /** Change de flèche (clic gauche avec l'arc). */
+        public void cycle(Player self, ItemStack bow) {
+            Fleche[] all = Fleche.values();
+            int i = selected.ordinal() + (self.isSneaking() ? all.length - 1 : 1);
+            selected = all[i % all.length];
+            rename(bow);
+            self.updateInventory();
+            long left = remaining(selected);
+            self.sendMessage("§bFlèche choisie : " + selected.color + selected.label
+                    + (left > 0 ? " §c(recharge : " + Util.format((int) (left / 1000L)) + ")" : ""));
+            Util.sound(self, Sound.CLICK);
+        }
+
+        private long remaining(Fleche f) {
+            Long t = readyAt.get(f);
+            return t == null ? 0 : Math.max(0, t - System.currentTimeMillis());
         }
 
         @Override
         public void onShoot(EntityShootBowEvent e, Player self) {
-            if (explosiveArrows <= 0) {
+            if (!isBow(e.getBow()) || selected == Fleche.NORMALE) {
                 return;
             }
-            explosiveArrows--;
-            e.getProjectile().setMetadata(EXPLOSIVE_KEY, new FixedMetadataValue(plugin(), true));
-            msg(self, "§6Flèche explosive ! §7(" + explosiveArrows + " restante(s))");
+            GamePlayer gp = game().get(self);
+            if (gp != null && gp.getSilencedUntil() > System.currentTimeMillis()) {
+                self.sendMessage("§5Vous êtes réduit au silence : flèche normale.");
+                return;
+            }
+            long left = remaining(selected);
+            if (left > 0) {
+                self.sendMessage("§cFlèche " + selected.label + " en recharge (" + Util.format((int) (left / 1000L)) + ") : flèche normale.");
+                return;
+            }
+            readyAt.put(selected, System.currentTimeMillis() + selected.cooldown * 1000L);
+            if (selected == Fleche.EXPLOSION) {
+                e.getProjectile().setMetadata(EXPLOSIVE_KEY, new FixedMetadataValue(plugin(), true));
+            } else {
+                e.getProjectile().setMetadata(ARROW_KEY, new FixedMetadataValue(plugin(), selected.name()));
+            }
+            msg(self, selected.color + "Flèche " + selected.label + " tirée ! §7Prête de nouveau dans " + Util.format(selected.cooldown) + ".");
+        }
+
+        /** Effet d'une flèche spéciale sur le joueur touché. */
+        public static void applyHit(String type, final Player victim, org.bukkit.entity.Projectile arrow) {
+            Fleche f;
+            try {
+                f = Fleche.valueOf(type);
+            } catch (IllegalArgumentException ex) {
+                return;
+            }
+            switch (f) {
+                case LENTEUR:
+                    Util.effect(victim, PotionEffectType.SLOW, 1, 6 * 20);
+                    break;
+                case POISON:
+                    Util.effect(victim, PotionEffectType.POISON, 0, 6 * 20);
+                    break;
+                case AVEUGLEMENT:
+                    Util.effect(victim, PotionEffectType.BLINDNESS, 0, 4 * 20);
+                    break;
+                case RECUL:
+                    Vector flat = arrow.getVelocity().setY(0);
+                    if (flat.lengthSquared() < 0.01) {
+                        break; // flèche tirée presque à la verticale : pas de direction
+                    }
+                    final Vector push = flat.normalize().multiply(2.2).setY(0.55);
+                    org.bukkit.Bukkit.getScheduler().runTask(fr.sds.uhc.SDSUHC.get(), new Runnable() {
+                        @Override
+                        public void run() {
+                            victim.setVelocity(push);
+                        }
+                    });
+                    break;
+                default:
+                    break;
+            }
         }
     }
 

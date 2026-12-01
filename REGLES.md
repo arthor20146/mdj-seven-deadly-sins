@@ -103,7 +103,7 @@ Le camp le plus offensif, avec des pouvoirs à distance et un roi qui enquête. 
 | **Gilthunder** | *Thunderbolt* : éclair sur le joueur visé à 30 blocs, 3 cœurs (6 min) | Connaît Howzer et Griamore |
 | **Howzer** | *Tempête* : repousse fort tous les joueurs à 8 blocs et leur inflige 1 cœur (6 min) | Connaît Gilthunder et Griamore |
 | **Griamore** | *Mur* : Résistance II 10 s pour lui et tous les joueurs à 5 blocs (8 min) | Connaît Gilthunder et Howzer |
-| **Guila** | *Explosion* : ses 3 prochaines flèches explosent à l'impact, sans casser de blocs (6 min) | Aucun |
+| **Guila** | *Arc de Guila* (reçu à l'annonce des rôles) : clic gauche avec l'arc pour choisir la flèche (accroupi : précédente), puis tirer normalement. Explosion sans casser de blocs (1 min 30), Lenteur II 6 s (45 s), Poison I 6 s (1 min), Cécité 4 s (1 min), Recul très fort (45 s). Une flèche en recharge part comme une flèche normale | Aucun |
 | **Jericho** | *Ruée* : propulsion vers l'avant (3 min) | Vitesse I permanente |
 | **Dreyfus** | *Break* : son prochain coup fait 2 cœurs de plus et retire l'absorption de la cible (5 min) | Aucun |
 | **Slader** | *Dimension Sombre* : Cécité 6 s + Lenteur I sur le joueur visé à 15 blocs (8 min) | Aucun |

@@ -13,7 +13,7 @@ POWER = {
  "galand":("chest_minecart","sds_critical_over"),"monspeet":("furnace_minecart","sds_silence"),"derieri":("hopper_minecart","sds_elan"),
  "drole":("tnt_minecart","sds_ground_gladius"),"gloxinia":("command_block_minecart","sds_arbre_sacre"),"grayroad":("iron_horse_armor","sds_nymphose"),
  "fraudrin":("golden_horse_armor","sds_forme_geante"),"melascula":("diamond_horse_armor","sds_poison_mortel"),"gilthunder":("name_tag","sds_thunderbolt"),
- "howzer":("lead","sds_tempete"),"griamore":("firework_charge","sds_mur"),"guila":("prismarine_shard","sds_explosion"),
+ "howzer":("lead","sds_tempete"),"griamore":("firework_charge","sds_mur"),
  "jericho":("prismarine_crystals","sds_ruee"),"dreyfus":("rabbit_hide","sds_break"),"slader":("armor_stand","sds_dimension_sombre"),
  "arthur":("nether_star","sds_chaos"),"hendrickson":("carrot_on_a_stick","sds_acide"),"chandler":("saddle","sds_feu_noir"),
  "cusack":("fireworks","sds_berceuse"),"roi_demons":("netherbrick","sds_chatiment"),"divinite":("clock","sds_jugement_divin"),

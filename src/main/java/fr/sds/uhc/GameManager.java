@@ -703,7 +703,8 @@ public class GameManager {
         PlayerInventory inv = p.getInventory();
         List<ItemStack> keep = new ArrayList<ItemStack>();
         for (ItemStack it : inv.getContents()) {
-            if (it != null && (Util.isPowerItem(it) || SacredTreasures.isTreasure(it) || fr.sds.uhc.roles.PechesRoles.Hawk.isReste(it))) {
+            if (it != null && (Util.isPowerItem(it) || SacredTreasures.isTreasure(it) || fr.sds.uhc.roles.PechesRoles.Hawk.isReste(it)
+                    || fr.sds.uhc.roles.ChevaliersRoles.Guila.isBow(it))) {
                 keep.add(it);
             }
         }

@@ -184,7 +184,7 @@ public class GameListener implements Listener {
         Iterator<ItemStack> it = e.getDrops().iterator();
         while (it.hasNext()) {
             ItemStack drop = it.next();
-            if (Util.isPowerItem(drop) || SacredTreasures.isTreasure(drop) || PechesRoles.Hawk.isReste(drop)) {
+            if (Util.isPowerItem(drop) || SacredTreasures.isTreasure(drop) || PechesRoles.Hawk.isReste(drop) || ChevaliersRoles.Guila.isBow(drop)) {
                 it.remove();
             }
         }
@@ -222,6 +222,14 @@ public class GameListener implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
+        if ((e.getAction() == Action.LEFT_CLICK_AIR || e.getAction() == Action.LEFT_CLICK_BLOCK)
+                && ChevaliersRoles.Guila.isBow(e.getItem())) {
+            GamePlayer gp = game.get(e.getPlayer());
+            if (game.isPlaying() && gp != null && gp.isAlive() && gp.getRole() instanceof ChevaliersRoles.Guila) {
+                ((ChevaliersRoles.Guila) gp.getRole()).cycle(e.getPlayer(), e.getItem());
+            }
+            return;
+        }
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
@@ -258,7 +266,7 @@ public class GameListener implements Listener {
     @EventHandler
     public void onCraft(PrepareItemCraftEvent e) {
         for (ItemStack it : e.getInventory().getMatrix()) {
-            if (Util.isPowerItem(it) || SacredTreasures.isTreasure(it) || PechesRoles.Hawk.isReste(it)) {
+            if (Util.isPowerItem(it) || SacredTreasures.isTreasure(it) || PechesRoles.Hawk.isReste(it) || ChevaliersRoles.Guila.isBow(it)) {
                 e.getInventory().setResult(null);
                 return;
             }
@@ -322,7 +330,7 @@ public class GameListener implements Listener {
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
         ItemStack dropped = e.getItemDrop().getItemStack();
-        if (Util.isPowerItem(dropped) || SacredTreasures.isTreasure(dropped) || PechesRoles.Hawk.isReste(dropped)) {
+        if (Util.isPowerItem(dropped) || SacredTreasures.isTreasure(dropped) || PechesRoles.Hawk.isReste(dropped) || ChevaliersRoles.Guila.isBow(dropped)) {
             e.setCancelled(true);
         }
     }
@@ -339,6 +347,21 @@ public class GameListener implements Listener {
         if (r != null) {
             r.onShoot(e, p);
         }
+    }
+
+    /** Flèches spéciales de Guila : effet sur le joueur touché. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGuilaArrow(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Projectile) || !(e.getEntity() instanceof Player)) {
+            return;
+        }
+        Projectile pr = (Projectile) e.getDamager();
+        if (!pr.hasMetadata(ChevaliersRoles.Guila.ARROW_KEY)) {
+            return;
+        }
+        String type = pr.getMetadata(ChevaliersRoles.Guila.ARROW_KEY).get(0).asString();
+        pr.removeMetadata(ChevaliersRoles.Guila.ARROW_KEY, game.getPlugin());
+        ChevaliersRoles.Guila.applyHit(type, (Player) e.getEntity(), pr);
     }
 
     @EventHandler

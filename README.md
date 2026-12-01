@@ -55,7 +55,7 @@ Objet utilisé par chaque pouvoir (le pack ne change que celui qui porte le bon 
 | Gilthunder | étiquette | Thunderbolt |
 | Howzer | laisse | Tempête |
 | Griamore | étoile de feu d'artifice | Mur |
-| Guila | éclat de prismarine | Explosion |
+| Guila | arc de Guila (vrai arc) | Flèches spéciales |
 | Jericho | cristaux de prismarine | Ruée |
 | Dreyfus | peau de lapin | Break |
 | Slader | porte-armure | Dimension Sombre |
