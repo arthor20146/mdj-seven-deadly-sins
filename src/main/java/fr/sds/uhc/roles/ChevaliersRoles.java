@@ -206,6 +206,7 @@ public final class ChevaliersRoles {
                 self.getInventory().addItem(new ItemStack(Material.ARROW, 16));
             }
             msg(self, "§bVous recevez l'Arc de Guila. §7Clic gauche pour choisir la flèche spéciale.");
+            self.sendMessage("§c⚠ Ne renommez pas l'arc à l'enclume, sinon il perd son pouvoir.");
         }
 
         /** Nom et description de l'arc selon la flèche choisie. */
@@ -218,6 +219,7 @@ public final class ChevaliersRoles {
                         + (f.cooldown > 0 ? " §8(" + Util.format(f.cooldown) + ")" : ""));
             }
             lore.add("§8Clic gauche : flèche suivante. Accroupi : précédente.");
+            lore.add("§c⚠ Ne pas renommer (enclume) : l'arc perdrait son pouvoir.");
             meta.setLore(lore);
             bow.setItemMeta(meta);
         }
