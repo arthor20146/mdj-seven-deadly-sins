@@ -57,6 +57,7 @@ Une partie dure environ 1 h 30 à 2 h, découpée en épisodes de 20 minutes. To
 - Les Dix Commandements connaissent les pseudos des autres Commandements.
 - Gilthunder, Howzer et Griamore (amis d'enfance) se connaissent entre eux.
 - Meliodas connaît les pseudos des autres Péchés Capitaux (Diane, Ban, King, Gowther, Merlin, Escanor), **sans leurs rôles**. Eux savent seulement que Meliodas les connaît : **ils ne savent pas qui il est** (en cas de trahison, il serait la cible). Gowther ne tombe jamais sur Meliodas.
+- Chaque Péché (sauf Meliodas) apprend en plus le pseudo d'**un allié au hasard** du camp des Péchés (Péchés, Elizabeth, Hawk, Elaine), jamais Meliodas.
 - King et Diane se connaissent. Escanor et Arthur connaissent Merlin.
 - **Quête d'Arthur :** Si Merlin reste 10 min au total à moins de 5 blocs de lui (après l'activation du PvP), elle rejoint sa quête : ils gagnent ensemble (camp « Quête d'Arthur »). Merlin quitte alors les Péchés.
 - Elizabeth et Hawk connaissent Meliodas ; Elaine connaît Ban et King.

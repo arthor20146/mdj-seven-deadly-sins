@@ -416,6 +416,24 @@ public class GameManager {
         p.sendMessage(meliodasInGame
                 ? "§cMeliodas connaît votre pseudo. §7Vous, vous ne savez pas qui il est."
                 : "§7Meliodas n'est pas dans la partie.");
+
+        // un allié au hasard du camp des Péchés (Péchés, Elizabeth, Hawk, Elaine), jamais Meliodas
+        GamePlayer already = r instanceof fr.sds.uhc.roles.PechesRoles.Gowther
+                ? ((fr.sds.uhc.roles.PechesRoles.Gowther) r).knownSin : null;
+        List<GamePlayer> allies = new ArrayList<GamePlayer>();
+        for (GamePlayer o : players.values()) {
+            if (o != gp && o != already && o.isAlive() && o.getRole() != null
+                    && o.getRole().getBaseCamp() == Camp.PECHES
+                    && !(o.getRole() instanceof fr.sds.uhc.roles.PechesRoles.Meliodas)) {
+                allies.add(o);
+            }
+        }
+        if (allies.isEmpty()) {
+            p.sendMessage("§7Aucun autre allié des Péchés à vous révéler.");
+        } else {
+            GamePlayer ally = allies.get(random.nextInt(allies.size()));
+            p.sendMessage("§cUn de vos alliés §7(camp des Péchés) : §e" + ally.getName());
+        }
     }
 
     public void sendRoleInfo(Player p, Role r) {
@@ -429,6 +447,7 @@ public class GameManager {
             p.sendMessage("§f» Vous connaissez les pseudos des autres Péchés Capitaux, sans leurs rôles.");
         } else if (r.isSin()) {
             p.sendMessage("§f» Meliodas connaît votre pseudo, mais vous ne savez pas qui il est.");
+            p.sendMessage("§f» Vous connaissez le pseudo d'un allié des Péchés au hasard (jamais Meliodas).");
         }
         if (r.hasPower()) {
             p.sendMessage("§7Pouvoir : §6" + r.getPowerName() + " §7(recharge " + Util.format(r.getCooldownSeconds()) + ")");

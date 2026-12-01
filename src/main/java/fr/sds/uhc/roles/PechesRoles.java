@@ -390,6 +390,8 @@ public final class PechesRoles {
 
     // ================================================================== GOWTHER
     public static class Gowther extends Role {
+        /** Péché appris par son passif (pour ne pas le redonner comme allié). */
+        public GamePlayer knownSin;
         public Gowther() {
             super("gowther", "Gowther", Camp.PECHES, "Invasion", 600,
                     "Péché de la Luxure, la poupée.",
@@ -415,6 +417,7 @@ public final class PechesRoles {
                 msg(self, "§7Aucun autre Péché n'est en jeu.");
             } else {
                 GamePlayer gp = sins.get(game().getRandom().nextInt(sins.size()));
+                knownSin = gp;
                 msg(self, "§e" + gp.getName() + " §fest un Péché Capital.");
             }
         }
