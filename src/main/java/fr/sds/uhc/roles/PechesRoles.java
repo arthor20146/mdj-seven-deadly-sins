@@ -443,7 +443,7 @@ public final class PechesRoles {
                     "Péché de la Gourmandise, la plus grande magicienne.",
                     "Perfect Cube : Résistance V + Lenteur V pendant 8 s (quasi invulnérable, immobile).",
                     "Infinity : les effets de vos pommes dorées (Régénération et Absorption) durent deux fois plus longtemps.",
-                    "Arthur vous connaît. Si vous restez 10 min au total à moins de 5 blocs de lui, vous rejoignez sa quête et gagnez avec lui.");
+                    "Arthur vous connaît. Si vous restez 10 min au total à moins de 10 blocs de lui, vous rejoignez sa quête et gagnez avec lui.");
         }
 
         @Override

@@ -59,7 +59,7 @@ Une partie dure environ 1 h 30 à 2 h, découpée en épisodes de 20 minutes. To
 - Meliodas connaît les pseudos des autres Péchés Capitaux (Diane, Ban, King, Gowther, Merlin, Escanor), **sans leurs rôles**. Eux savent seulement que Meliodas les connaît : **ils ne savent pas qui il est** (en cas de trahison, il serait la cible). Gowther ne tombe jamais sur Meliodas.
 - Chaque Péché (sauf Meliodas) apprend en plus le pseudo d'**un allié au hasard** du camp des Péchés (Péchés, Elizabeth, Hawk, Elaine), jamais Meliodas.
 - King et Diane se connaissent. Escanor et Arthur connaissent Merlin.
-- **Quête d'Arthur :** Si Merlin reste 10 min au total à moins de 5 blocs de lui (après l'activation du PvP), elle rejoint sa quête : ils gagnent ensemble (camp « Quête d'Arthur »). Merlin quitte alors les Péchés.
+- **Quête d'Arthur :** Si Merlin reste 10 min au total à moins de 10 blocs de lui (après l'activation du PvP), elle rejoint sa quête : ils gagnent ensemble (camp « Quête d'Arthur »). Merlin quitte alors les Péchés.
 - Elizabeth et Hawk connaissent Meliodas ; Elaine connaît Ban et King.
 - Les autres Péchés ne se connaissent pas : ils doivent se retrouver.
 
@@ -74,7 +74,7 @@ Les 7 Péchés et 3 alliés. Ils gagnent quand il ne reste plus que des membres 
 | **Ban** (Avarice) | *Snatch* : vole 2 cœurs au joueur visé à 10 blocs et se soigne d'autant (5 min) | *Immortalité* : une fois par partie, survit à un coup mortel et revient à 4 cœurs |
 | **King** (Paresse) | *Chastiefol* : vol libre pendant 8 s (6 min) | Aucun dégât de chute |
 | **Gowther** (Luxure) | *Invasion* : apprend le rôle du joueur visé à 15 blocs et lui donne Nausée + Cécité 6 s (10 min) | À la révélation, connaît le pseudo d'un autre Péché |
-| **Merlin** (Gourmandise) | *Perfect Cube* : Résistance V + Lenteur V pendant 8 s, quasi invulnérable mais immobile (12 min) | *Infinity* : les effets de ses pommes dorées (Régénération et Absorption) durent deux fois plus longtemps. Si elle reste 10 min au total à moins de 5 blocs d'Arthur, elle quitte les Péchés et gagne avec lui |
+| **Merlin** (Gourmandise) | *Perfect Cube* : Résistance V + Lenteur V pendant 8 s, quasi invulnérable mais immobile (12 min) | *Infinity* : les effets de ses pommes dorées (Régénération et Absorption) durent deux fois plus longtemps. Si elle reste 10 min au total à moins de 10 blocs d'Arthur, elle quitte les Péchés et gagne avec lui |
 | **Escanor** (Orgueil) | *The One* : Force II + Résistance II pendant 60 s, seulement le jour (20 min) | *Sunshine* : le jour Force I + Résistance I, la nuit Faiblesse I. Connaît Merlin |
 | **Elizabeth** (alliée) | *Lumière de la Déesse* : soigne de 4 cœurs le joueur visé à 8 blocs et de 2 cœurs elle-même (5 min) | Connaît Meliodas. Si elle meurt, Meliodas gagne Force I pendant 5 min |
 | **Hawk** (alliée) | *Restes de Hawk* : à chaque épisode, un reste au hasard, mangé d'un clic droit. Rôti : Vitesse II 20 s ; patate au four : Résistance I 30 s ; biscuit : Régénération II 6 s ; poisson grillé : direction et distance du joueur le plus proche (100 blocs) ; tranche de melon : Saut III et pas de dégât de chute 30 s ; pain : Absorption I 2 min et faim remplie ; aile de démon : Fire Aspect 30 s (chaque coup enflamme 4 s). Les restes se cumulent, plusieurs par épisode possibles, **2 min** entre deux | Connaît Meliodas. Reçoit 1 pomme dorée à chaque épisode |
@@ -121,7 +121,7 @@ Les solitaires gagnent s'ils sont les derniers en vie. Ils reçoivent un bonus d
 | --- | --- | --- |
 | **Roi des Démons** | *Châtiment Démoniaque* : Wither I + Faiblesse I pendant 10 s aux joueurs à 8 blocs (10 min) | 14 cœurs maximum, Résistance I la nuit. Connaît les Commandements (eux ne le connaissent pas). Chaque Commandement mort lui rend +1 cœur maximum, jusqu'à +3 |
 | **Divinité Suprême** | *Jugement Divin* : un éclair frappe les joueurs à 8 blocs (2 cœurs chacun), puis Régénération I 10 s pour elle (10 min) | 14 cœurs maximum, Résistance I le jour. Connaît Elizabeth, sa fille |
-| **Arthur Pendragon** | *Chaos* : un effet au hasard parmi Force I 60 s, Résistance I 60 s, Régénération II 10 s, Vitesse II 60 s ou téléportation à 50 blocs (10 min) | 2 cœurs d'absorption à chaque épisode. Connaît Merlin ; si elle reste 10 min au total à moins de 5 blocs de lui, elle rejoint sa quête et ils gagnent ensemble |
+| **Arthur Pendragon** | *Chaos* : un effet au hasard parmi Force I 60 s, Résistance I 60 s, Régénération II 10 s, Vitesse II 60 s ou téléportation à 50 blocs (10 min) | 2 cœurs d'absorption à chaque épisode. Connaît Merlin ; si elle reste 10 min au total à moins de 10 blocs de lui, elle rejoint sa quête et ils gagnent ensemble |
 | **Hendrickson** | *Acide* : Poison I + Faiblesse I 10 s aux joueurs à 6 blocs (6 min) | *Sang de démon* : 12 cœurs maximum au lieu de 10 |
 | **Chandler** | *Feu Noir* : enflamme 8 s les joueurs à 6 blocs et leur inflige 1,5 cœur (7 min) | Connaît Meliodas. Si Meliodas devient Meliodas Démon, Chandler le rejoint |
 | **Cusack** | *Berceuse* : le joueur visé à 15 blocs s'endort 5 s (Lenteur IV, Cécité, Faiblesse II) (8 min) | Connaît Zeldris. Si Zeldris meurt, Cusack gagne Force I pour toujours |

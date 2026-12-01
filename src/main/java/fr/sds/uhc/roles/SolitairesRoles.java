@@ -25,12 +25,12 @@ public final class SolitairesRoles {
                     "Roi de Camelot, porteur du Chaos.",
                     "Chaos : un effet au hasard (Force I 60 s, Résistance I 60 s, Régénération II 10 s, Vitesse II 60 s ou téléportation à 50 blocs).",
                     "Passif : 2 cœurs d'absorption à chaque épisode.",
-                    "Vous connaissez Merlin. Si elle reste 10 min au total à moins de 5 blocs de vous, elle rejoint votre quête : vous gagnez ensemble.");
+                    "Vous connaissez Merlin. Si elle reste 10 min au total à moins de 10 blocs de vous, elle rejoint votre quête : vous gagnez ensemble.");
         }
 
         /** Temps passé près de Merlin (secondes), et seuil pour qu'elle rejoigne la quête. */
         public static final int QUEST_SECONDS = 600;
-        public static final double QUEST_RADIUS = 5;
+        public static final double QUEST_RADIUS = 10;
         private int questSeconds;
 
         @Override
@@ -43,7 +43,7 @@ public final class SolitairesRoles {
             self.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 24000, 0), true);
         }
 
-        /** Quête d'Arthur : chaque seconde passée à moins de 5 blocs de Merlin compte. */
+        /** Quête d'Arthur : chaque seconde passée à moins de 10 blocs de Merlin compte. */
         @Override
         public void onSecond(Player self) {
             if (questSeconds >= QUEST_SECONDS || !game().isPvp()) {
