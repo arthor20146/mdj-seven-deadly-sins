@@ -150,7 +150,7 @@ Le Roi des Démons arrive à 24 joueurs et la Divinité Suprême à 28. Les Chev
 
 **Victoire.** La partie s'arrête quand tous les joueurs en vie appartiennent au même groupe : un camp, le duo Meliodas Démon (Meliodas + Chandler) ou un seul solitaire.
 
-**Alliance Péchés + Chevaliers (facultative).** S'il ne reste plus que des Péchés Capitaux et des Chevaliers Sacrés, ils *peuvent* gagner ensemble : chaque survivant tape `/sds alliance`. Si **tous** les survivants acceptent, victoire commune. Tant qu'un seul refuse, le combat continue et le dernier camp debout gagne seul. On peut retirer son accord en retapant la commande. Se désactive dans `/sds config` (Alliance Péchés + Chevaliers).
+**Alliance Péchés + Chevaliers (facultative).** S'il ne reste plus que des Péchés Capitaux et des Chevaliers Sacrés, ils *peuvent* gagner ensemble : chaque survivant tape `/sds alliance`. Si **la majorité** des survivants accepte (plus de la moitié : 3 sur 5, 4 sur 6…), victoire commune. Sinon, le combat continue et le dernier camp debout gagne seul. On peut retirer son accord en retapant la commande. Se désactive dans `/sds config` (Alliance Péchés + Chevaliers).
 
 **Commandes.**
 

@@ -40,7 +40,7 @@ starter-food: 32
 unbreakable-weapons: true
 
 # S'il ne reste que des Péchés et des Chevaliers, ils peuvent gagner ensemble
-# si tous les survivants tapent /sds alliance (pas obligatoire : sinon le combat continue).
+# si plus de la moitié des survivants tape /sds alliance (sinon le combat continue).
 alliance-peches-chevaliers: true
 
 # Scénarios (se changent aussi en jeu avec /sds scenarios)
